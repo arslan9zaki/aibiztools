@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Resume Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* ── Reset ── */
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* ── Base ── */
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#0f172a;
+  color:#e2e8f0;
+  min-height:100vh;
+}
+
+/* ── Header ── */
+header{
+  background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);
+  padding:22px 32px;
+  text-align:center;
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  letter-spacing:.5px;
+  border-bottom:2px solid #2563eb;
+  color:#f8fafc;
+}
+header span{color:#60a5fa;}
+
+/* ── Layout ── */
+.container{display:flex;min-height:calc(100vh - 72px);}
+
+/* ── Left panel ── */
+.left{
+  width:42%;
+  background:#1e293b;
+  padding:28px 24px;
+  overflow-y:auto;
+  border-right:1px solid #334155;
+}
+
+/* ── Section headings inside form ── */
+.form-section-title{
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  color:#60a5fa;
+  margin:28px 0 12px;
+  padding-bottom:6px;
+  border-bottom:1px solid #334155;
+  letter-spacing:.3px;
+}
+
+label{
+  display:block;
+  margin-top:12px;
+  margin-bottom:5px;
+  font-size:13px;
+  font-weight:600;
+  color:#94a3b8;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+textarea{
+  width:100%;
+  padding:11px 14px;
+  background:#0f172a;
+  border:1px solid #334155;
+  border-radius:8px;
+  font-size:14px;
+  color:#e2e8f0;
+  font-family:'DM Sans',sans-serif;
+  margin-bottom:4px;
+  transition:border-color .2s;
+  outline:none;
+}
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+textarea:focus{border-color:#2563eb;}
+
+/* validation state */
+input.error,textarea.error{border-color:#ef4444 !important;}
+.err-msg{font-size:12px;color:#f87171;margin-bottom:6px;display:none;}
+.err-msg.show{display:block;}
+
+input[type="file"]{
+  width:100%;
+  padding:10px;
+  background:#0f172a;
+  border:1px dashed #475569;
+  border-radius:8px;
+  color:#94a3b8;
+  font-size:13px;
+  margin-bottom:4px;
+  cursor:pointer;
+}
+
+textarea{resize:vertical;min-height:90px;}
+
+/* char counter */
+.char-counter{
+  font-size:12px;
+  color:#64748b;
+  text-align:right;
+  margin-bottom:8px;
+}
+.char-counter.warn{color:#f59e0b;}
+.char-counter.over{color:#ef4444;}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#2563eb;
+  color:#fff;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:13px;
+  font-family:'DM Sans',sans-serif;
+  font-weight:600;
+  margin-top:10px;
+  margin-right:8px;
+  transition:background .2s,transform .1s;
+}
+.btn:hover{background:#1d4ed8;transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+
+.btn-danger{background:#dc2626;}
+.btn-danger:hover{background:#b91c1c;}
+
+.btn-success{background:#16a34a;}
+.btn-success:hover{background:#15803d;}
+
+.btn-outline{
+  background:transparent;
+  border:1px solid #334155;
+  color:#94a3b8;
+}
+.btn-outline:hover{background:#1e293b;color:#e2e8f0;}
+
+/* ── Dynamic card ── */
+.dynamic-box{
+  background:#0f172a;
+  border:1px solid #334155;
+  padding:16px;
+  border-radius:10px;
+  margin-bottom:12px;
+  position:relative;
+}
+.dynamic-box .card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+}
+.card-num{
+  font-size:12px;
+  font-weight:700;
+  color:#60a5fa;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+/* ── Action row ── */
+.action-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:28px;
+  padding-top:20px;
+  border-top:1px solid #334155;
+}
+
+/* ── Right panel ── */
+.right{
+  width:58%;
+  background:#e8edf3;
+  padding:36px 40px;
+  overflow-y:auto;
+}
+
+/* ── Resume card ── */
+.resume{
+  background:#fff;
+  color:#1e293b;
+  padding:48px 52px;
+  border-radius:4px;
+  box-shadow:0 4px 32px rgba(0,0,0,.15);
+  min-height:90vh;
+  max-width:780px;
+  margin:0 auto;
+  font-family:'DM Sans',sans-serif;
+}
+
+/* resume header */
+.resume-header{
+  display:flex;
+  align-items:center;
+  gap:28px;
+  margin-bottom:28px;
+  padding-bottom:24px;
+  border-bottom:2px solid #2563eb;
+}
+
+.resume-avatar{
+  width:110px;
+  height:110px;
+  border-radius:50%;
+  object-fit:cover;
+  border:3px solid #2563eb;
+  flex-shrink:0;
+}
+
+.avatar-placeholder{
+  width:110px;
+  height:110px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:40px;
+  color:#fff;
+  font-family:'Playfair Display',serif;
+  flex-shrink:0;
+  user-select:none;
+}
+
+.resume-title-block{flex:1;}
+
+.resume-header h1{
+  font-family:'Playfair Display',serif;
+  font-size:30px;
+  color:#0f172a;
+  line-height:1.1;
+}
+
+.resume-header h3{
+  color:#2563eb;
+  font-size:16px;
+  font-weight:500;
+  margin-top:5px;
+}
+
+.resume-contact{
+  margin-top:10px;
+  font-size:13px;
+  color:#64748b;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.resume-contact span{
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+/* resume section */
+.resume-section{margin-top:26px;}
+
+.resume-section h2{
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  color:#2563eb;
+  border-bottom:1.5px solid #bfdbfe;
+  padding-bottom:5px;
+  margin-bottom:14px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+
+.resume-item{margin-bottom:16px;}
+
+.resume-item-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:4px;
+}
+
+.resume-item h3{
+  font-size:15px;
+  font-weight:700;
+  color:#0f172a;
+}
+
+.resume-item .years-badge{
+  font-size:12px;
+  color:#64748b;
+  background:#f1f5f9;
+  padding:2px 10px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+
+.resume-item .company{
+  font-size:13px;
+  color:#2563eb;
+  font-weight:600;
+  margin-top:2px;
+}
+
+.resume-item .details{
+  font-size:13px;
+  color:#475569;
+  margin-top:6px;
+  line-height:1.6;
+  white-space:pre-wrap;
+}
+
+/* skill / lang chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+
+.skill{
+  display:inline-block;
+  background:#dbeafe;
+  color:#1d4ed8;
+  padding:5px 14px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:500;
+}
+
+.lang{
+  display:inline-block;
+  background:#dcfce7;
+  color:#15803d;
+  padding:5px 14px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:500;
+}
+
+/* empty state */
+.preview-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  height:60vh;
+  color:#94a3b8;
+  text-align:center;
+  gap:12px;
+}
+.preview-empty svg{opacity:.3;}
+.preview-empty p{font-size:15px;}
+
+/* ── AI Summary buttons ── */
+.ai-btn-row{
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+  margin-bottom:6px;
+  flex-wrap:wrap;
+}
+
+.btn-claude{
+  background:linear-gradient(135deg,#c96442,#d4784a);
+  color:#fff;
+  border:none;
+  padding:9px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:13px;
+  font-family:'DM Sans',sans-serif;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:opacity .2s,transform .1s;
+  flex:1;
+  justify-content:center;
+}
+.btn-claude:hover{opacity:.88;transform:translateY(-1px);}
+.btn-claude:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+.btn-chatgpt{
+  background:linear-gradient(135deg,#10a37f,#0d8c6d);
+  color:#fff;
+  border:none;
+  padding:9px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:13px;
+  font-family:'DM Sans',sans-serif;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:opacity .2s,transform .1s;
+  flex:1;
+  justify-content:center;
+}
+.btn-chatgpt:hover{opacity:.88;transform:translateY(-1px);}
+
+/* AI loading spinner inside button */
+.ai-spinner{
+  width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.35);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* API key modal overlay */
+#apiKeyModal{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.65);
+  z-index:10000;
+  align-items:center;
+  justify-content:center;
+}
+#apiKeyModal.show{display:flex;}
+.modal-box{
+  background:#1e293b;
+  border:1px solid #334155;
+  border-radius:14px;
+  padding:32px 28px;
+  width:min(460px,94vw);
+  color:#e2e8f0;
+}
+.modal-box h3{
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  margin-bottom:8px;
+  color:#f8fafc;
+}
+.modal-box p{font-size:13px;color:#94a3b8;margin-bottom:18px;line-height:1.6;}
+.modal-box input{
+  width:100%;
+  padding:11px 14px;
+  background:#0f172a;
+  border:1px solid #334155;
+  border-radius:8px;
+  font-size:14px;
+  color:#e2e8f0;
+  font-family:'DM Sans',sans-serif;
+  margin-bottom:14px;
+  outline:none;
+}
+.modal-box input:focus{border-color:#c96442;}
+.modal-row{display:flex;gap:10px;}
+
+/* ── Toast ── */
+#toast{
+  position:fixed;
+  bottom:28px;
+  right:28px;
+  background:#16a34a;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:600;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(12px);
+  transition:opacity .3s,transform .3s;
+  z-index:9999;
+}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.error-toast{background:#dc2626;}
+
+/* ── Print styles ── */
+@media print{
+  header,.left,#toast{display:none !important;}
+  body{background:#fff;}
+  .right{
+    width:100%;
+    padding:0;
+    background:#fff;
+  }
+  .resume{
+    box-shadow:none;
+    border-radius:0;
+    padding:20px 28px;
+    min-height:auto;
+  }
+}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .container{flex-direction:column;}
+  .left,.right{width:100%;}
+  .right{padding:24px 16px;}
+  .resume{padding:32px 24px;}
+}
+
+
+/* ── Format Selector Bar ── */
+.format-bar { margin-bottom:4px; }
+.format-bar-label {
+  font-size:11px; font-weight:700; color:#64748b;
+  text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px;
+}
+.fmt-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.fmt-chip {
+  padding:6px 11px; border-radius:20px;
+  border:1px solid #334155; background:#0f172a;
+  color:#94a3b8; font-size:12px; font-weight:600;
+  cursor:pointer; transition:all .2s;
+  font-family:'DM Sans',sans-serif;
+}
+.fmt-chip:hover { border-color:#60a5fa; color:#e2e8f0; }
+.fmt-chip.active { background:#2563eb; border-color:#2563eb; color:#fff; }
+
+/* ── Photo guidance note ── */
+#photoNote { font-size:12px; margin-top:4px; margin-bottom:6px; min-height:14px; transition:color .2s; }
+
+/* ── Extra country fields ── */
+#extraFields {
+  background:#0a1628; border:1px solid #1e3358;
+  border-radius:10px; padding:16px 14px; margin-top:4px;
+}
+.extra-title {
+  font-size:11px; font-weight:700; color:#3b82f6;
+  text-transform:uppercase; letter-spacing:.5px;
+  margin-bottom:12px; display:flex; align-items:center; gap:6px;
+}
+
+/* ── Reference cards (AU/UK) ── */
+.ref-card { background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px; margin-bottom:8px; }
+
+/* ── CEFR table in resume ── */
+.cefr-table { width:100%; border-collapse:collapse; font-size:13px; }
+.cefr-table th { background:#f1f5f9; padding:6px 10px; text-align:left; font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; }
+.cefr-table td { padding:6px 10px; border-bottom:1px solid #f1f5f9; color:#374151; }
+.cefr-badge {
+  display:inline-block; padding:2px 8px; border-radius:10px;
+  font-size:11px; font-weight:700; background:#dbeafe; color:#1d4ed8;
+}
+
+/* ── Personal info grid (EU/China/UAE) ── */
+.info-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 20px; font-size:13px; }
+.info-row { display:flex; gap:6px; }
+.info-label { color:#64748b; font-weight:600; white-space:nowrap; min-width:80px; }
+.info-value { color:#1e293b; }
+
+/* ── China photo box ── */
+.china-photo-box {
+  width:90px; height:110px; border:1px solid #ccc;
+  object-fit:cover; flex-shrink:0;
+}
+.china-photo-placeholder {
+  width:90px; height:110px; border:2px dashed #ccc;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:#94a3b8; text-align:center; flex-shrink:0;
+}
+
+/* ── Skills grid for Canada ── */
+.skills-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.skill-line { display:flex; align-items:center; gap:6px; font-size:13px; color:#374151; }
+.skill-line::before { content:"✓"; color:#cc0000; font-weight:700; }
+
+/* ── Referee card ── */
+.referee-card {
+  background:#f8fafc; border:1px solid #e2e8f0;
+  border-radius:6px; padding:12px 14px; margin-bottom:8px;
+}
+.referee-name { font-weight:700; font-size:14px; color:#0f172a; }
+.referee-detail { font-size:12px; color:#64748b; margin-top:2px; }
+
+</style>
+<!-- ═══ AI Biz Tools — 3D Design Overhaul (injected) ═══ -->
+<style>
+/* ── Animated aurora backdrop ── */
+body { background:#070d1d !important; }
+body::before {
+    content:''; position:fixed; inset:-20%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 15% 20%, rgba(59,130,246,0.20), transparent 60%),
+      radial-gradient(700px 500px at 85% 15%, rgba(139,92,246,0.16), transparent 60%),
+      radial-gradient(800px 600px at 50% 90%, rgba(14,165,233,0.12), transparent 60%);
+    animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+body > * { position:relative; z-index:1; }
+
+/* ── Glass + depth on cards & panels ── */
+.tool-card, .form-box, .preview-box, .newsletter-box, .page-row, .referee-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)) !important;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(96,165,250,0.28) !important;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.09) !important;
+    transform-style: preserve-3d;
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+}
+.tool-card:hover, .page-row:hover, .referee-card:hover {
+    border-color: rgba(96,165,250,0.65) !important;
+    box-shadow: 0 34px 64px rgba(0,0,0,0.55), 0 0 32px rgba(59,130,246,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+}
+
+/* Glare sweep following the cursor (JS sets --mx/--my) */
+.tool-card { position:relative; overflow:hidden; }
+.tool-card::after {
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+    background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.14), transparent 45%);
+}
+.tool-card:hover::after { opacity:1; }
+
+/* Floating 3D icons */
+.tool-icon-wrap {
+    transform: translateZ(35px);
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,0.45));
+    animation: iconFloat 5s ease-in-out infinite;
+}
+@keyframes iconFloat { 0%,100% { transform: translateZ(35px) translateY(0); } 50% { transform: translateZ(35px) translateY(-7px); } }
+
+/* ── Premium gradient buttons with depth ── */
+.hero-btn, .nav-btn, .tool-btn, .generate-btn, .btn-primary, .action-btn {
+    background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
+    box-shadow: 0 12px 26px rgba(59,130,246,0.40), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+    transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+.hero-btn:hover, .nav-btn:hover, .tool-btn:hover, .generate-btn:hover, .btn-primary:hover, .action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(124,58,237,0.45), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+    filter: brightness(1.08);
+}
+.hero-btn:active, .nav-btn:active, .tool-btn:active, .generate-btn:active, .btn-primary:active, .action-btn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* ── Headline glow ── */
+.page-hero h1 span, .hero-content h1 span, .hero h1 span {
+    filter: drop-shadow(0 0 22px rgba(59,130,246,0.45));
+}
+
+/* ── Inputs: soft depth + focus glow ── */
+input, textarea, select { transition: box-shadow .25s ease, border-color .25s ease; }
+input:focus, textarea:focus, select:focus {
+    border-color:#3b82f6 !important; outline:none;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.28), 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* ── Scroll reveal (only when JS enables it) ── */
+html.js-anim .tool-card { opacity:0; transform: translateY(26px); }
+html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1.2); }
+
+/* ── PDF editor drop zone: alive ── */
+.drop-zone { transition: all .3s ease; box-shadow: inset 0 0 40px rgba(59,130,246,0.06); }
+.drop-zone:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(0,0,0,0.4), inset 0 0 50px rgba(59,130,246,0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+    body::before, .tool-icon-wrap { animation: none !important; }
+}
+</style>
+
+</head>
+<body>
+
+<header>AI <span>Professional</span> Resume Generator</header>
+
+<div class="container">
+
+  <!-- ══ LEFT: Form ══ -->
+  <div class="left">
+
+
+    <!-- Format Selector -->
+    <div class="format-bar">
+      <div class="format-bar-label">🌍 Resume Format</div>
+      <div class="fmt-chips">
+        <button class="fmt-chip active" data-fmt="standard"  onclick="selectFormat('standard')">🌐 Standard</button>
+        <button class="fmt-chip"        data-fmt="canada"    onclick="selectFormat('canada')">🇨🇦 Canada</button>
+        <button class="fmt-chip"        data-fmt="europe"    onclick="selectFormat('europe')">🇪🇺 Europe</button>
+        <button class="fmt-chip"        data-fmt="china"     onclick="selectFormat('china')">🇨🇳 China</button>
+        <button class="fmt-chip"        data-fmt="australia" onclick="selectFormat('australia')">🇦🇺 Australia</button>
+        <button class="fmt-chip"        data-fmt="uk"        onclick="selectFormat('uk')">🇬🇧 United Kingdom</button>
+        <button class="fmt-chip"        data-fmt="uae"       onclick="selectFormat('uae')">🇦🇪 UAE</button>
+      </div>
+    </div>
+
+    <p class="form-section-title">Personal Information</p>
+
+    <label>Profile Picture</label>
+    <input type="file" id="photo" accept="image/*" onchange="loadPhoto(event)">
+    <div id="photoErr" class="err-msg">Please select a valid image file.</div>
+    <div id="photoNote"></div>
+
+    <label>Full Name *</label>
+    <input type="text" id="name" placeholder="e.g. Jane Smith" oninput="validateName();generateResume()">
+    <div id="nameErr" class="err-msg">Name is required.</div>
+
+    <label>Professional Title *</label>
+    <input type="text" id="title" placeholder="e.g. Senior UX Designer" oninput="generateResume()">
+
+    <label>Email *</label>
+    <input type="email" id="email" placeholder="jane@example.com" oninput="validateEmail();generateResume()">
+    <div id="emailErr" class="err-msg">Enter a valid email address.</div>
+
+    <label>Phone</label>
+    <input type="tel" id="phone" placeholder="+1 234 567 8900" oninput="validatePhone();generateResume()">
+    <div id="phoneErr" class="err-msg">Enter digits, spaces, +, or dashes only.</div>
+
+    <label>Location</label>
+    <input type="text" id="location" placeholder="City, Country" oninput="generateResume()">
+
+    <label>LinkedIn URL</label>
+    <input type="text" id="linkedin" placeholder="linkedin.com/in/yourname" oninput="generateResume()">
+
+    <label>Portfolio / Website</label>
+    <input type="text" id="portfolio" placeholder="yoursite.com" oninput="generateResume()">
+
+    <p class="form-section-title">Summary & Skills</p>
+
+    <label>Professional Summary</label>
+    <textarea id="summary" rows="5" maxlength="600"
+      placeholder="Write 3–5 sentences about your career goals and key strengths…"
+      oninput="updateCounter();generateResume()"></textarea>
+    <div class="char-counter" id="summaryCounter">0 / 600</div>
+
+    <div class="ai-btn-row">
+      <button class="btn-claude" id="claudeBtn" onclick="generateWithClaude()" title="Generate summary using Claude AI">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        ✦ Write with Claude
+      </button>
+      <button class="btn-chatgpt" onclick="generateWithChatGPT()" title="Generate summary using ChatGPT (opens new tab)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.8956zm16.0993 3.8558L12.6 8.3829l2.02-1.1638a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.3927-.6813zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+        ✦ Write with ChatGPT
+      </button>
+    </div>
+    <p id="aiHint" style="font-size:12px;color:#64748b;margin-bottom:8px;">AI will use your name, title, skills &amp; experience to generate a tailored summary.</p>
+
+    <label>Skills <small style="font-weight:400;text-transform:none;color:#64748b;">(comma separated)</small></label>
+    <input type="text" id="skills" placeholder="JavaScript, React, Node.js, Figma" oninput="generateResume()">
+
+    <label>Languages <small style="font-weight:400;text-transform:none;color:#64748b;">(comma separated)</small></label>
+    <input type="text" id="languages" placeholder="English, Urdu, Arabic" oninput="generateResume()">
+
+
+    <!-- ══ Extra Country-Specific Fields ══ -->
+    <div id="extraFields" style="display:none;">
+      <div class="extra-title">📋 Additional Fields for This Format</div>
+
+      <div id="fieldDOB" style="display:none;">
+        <label>Date of Birth</label>
+        <input type="text" id="dob" placeholder="e.g. 15 March 1990" oninput="generateResume()">
+      </div>
+      <div id="fieldGender" style="display:none;">
+        <label>Gender</label>
+        <input type="text" id="gender" placeholder="Male / Female" oninput="generateResume()">
+      </div>
+      <div id="fieldNationality" style="display:none;">
+        <label>Nationality</label>
+        <input type="text" id="nationality" placeholder="e.g. Pakistani" oninput="generateResume()">
+      </div>
+      <div id="fieldMarital" style="display:none;">
+        <label>Marital Status</label>
+        <input type="text" id="marital" placeholder="Single / Married" oninput="generateResume()">
+      </div>
+      <div id="fieldPolitical" style="display:none;">
+        <label>Political Affiliation <small style="text-transform:none;font-weight:400;">(optional)</small></label>
+        <input type="text" id="political" placeholder="e.g. Communist Party Member / Non-Party" oninput="generateResume()">
+      </div>
+      <div id="fieldVisa" style="display:none;">
+        <label>Visa / Residency Status</label>
+        <input type="text" id="visa" placeholder="e.g. Employment Visa / Visit Visa" oninput="generateResume()">
+      </div>
+      <div id="fieldCEFR" style="display:none;">
+        <label>Language Levels (CEFR) <small style="text-transform:none;font-weight:400;">Language:Level format</small></label>
+        <input type="text" id="cefrLangs" placeholder="English:C2, French:B1, Arabic:A2" oninput="generateResume()">
+      </div>
+      <div id="fieldHobbies" style="display:none;">
+        <label>Hobbies &amp; Interests <small style="text-transform:none;font-weight:400;">(optional)</small></label>
+        <input type="text" id="hobbies" placeholder="Reading, Photography, Hiking" oninput="generateResume()">
+      </div>
+      <div id="fieldRefs" style="display:none;">
+        <label>Referees <small style="text-transform:none;font-weight:400;">(standard in AU &amp; UK)</small></label>
+        <div id="refsContainer"></div>
+        <button class="btn" style="margin-top:4px;" onclick="addReference()">+ Add Referee</button>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <p class="form-section-title">Experience</p>
+    <div id="experienceContainer"></div>
+    <button class="btn" onclick="addExperience()">+ Add Experience</button>
+
+    <!-- Education -->
+    <p class="form-section-title">Education</p>
+    <div id="educationContainer"></div>
+    <button class="btn" onclick="addEducation()">+ Add Education</button>
+
+    <!-- Certifications -->
+    <p class="form-section-title">Certifications <small style="font-weight:400;font-size:12px;color:#64748b;">(optional)</small></p>
+    <div id="certContainer"></div>
+    <button class="btn" onclick="addCert()">+ Add Certification</button>
+
+    <!-- Action buttons -->
+    <div class="action-row">
+      <button class="btn btn-success" onclick="downloadPDF()">⬇ Download PDF</button>
+      <button class="btn btn-outline" onclick="saveData()">💾 Save Draft</button>
+      <button class="btn btn-outline" onclick="loadData()">📂 Load Draft</button>
+      <button class="btn btn-danger" onclick="clearAll()">🗑 Clear All</button>
+    </div>
+
+  </div>
+
+  <!-- ══ RIGHT: Preview ══ -->
+  <div class="right">
+    <div id="resumePreview">
+      <div class="preview-empty">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="7" y1="8" x2="17" y2="8"/>
+          <line x1="7" y1="12" x2="17" y2="12"/>
+          <line x1="7" y1="16" x2="13" y2="16"/>
+        </svg>
+        <p>Start filling in your details<br>to see your resume here.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- Modal removed: AI uses Worker -->
+
+<script>
+
+/* ══ State ══ */
+let profileImage  = "";
+let experiences   = [];
+let educations    = [];
+let certs         = [];
+let references    = [];
+let selectedFormat = "standard";
+
+const WORKER_URL = "https://aibiztools.arslan9zaki.workers.dev";
+
+/* ══ Toast ══ */
+function showToast(msg, isError=false){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "show" + (isError ? " error-toast" : "");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.className=""; }, 3000);
+}
+
+/* ══ Photo ══ */
+function loadPhoto(event){
+  const file = event.target.files[0];
+  if(!file){ return; }
+  if(!file.type.startsWith("image/")){
+    document.getElementById("photoErr").classList.add("show"); return;
+  }
+  document.getElementById("photoErr").classList.remove("show");
+  const reader = new FileReader();
+  reader.onload = function(){ profileImage = reader.result; generateResume(); };
+  reader.readAsDataURL(file);
+}
+
+/* ══ Validation ══ */
+function validateName(){
+  const val=document.getElementById("name").value.trim();
+  const err=document.getElementById("nameErr"); const el=document.getElementById("name");
+  if(!val){el.classList.add("error");err.classList.add("show");return false;}
+  el.classList.remove("error");err.classList.remove("show");return true;
+}
+function validateEmail(){
+  const val=document.getElementById("email").value.trim();
+  const err=document.getElementById("emailErr"); const el=document.getElementById("email");
+  const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)||val==="";
+  if(!ok){el.classList.add("error");err.classList.add("show");return false;}
+  el.classList.remove("error");err.classList.remove("show");return true;
+}
+function validatePhone(){
+  const val=document.getElementById("phone").value.trim();
+  const err=document.getElementById("phoneErr"); const el=document.getElementById("phone");
+  const ok=/^[\d\s\+\-\(\)]*$/.test(val);
+  if(!ok){el.classList.add("error");err.classList.add("show");return false;}
+  el.classList.remove("error");err.classList.remove("show");return true;
+}
+
+/* ══ Summary counter ══ */
+function updateCounter(){
+  const len=document.getElementById("summary").value.length;
+  const el=document.getElementById("summaryCounter");
+  el.textContent=len+" / 600";
+  el.className="char-counter"+(len>550?(len>=600?" over":" warn"):"");
+}
+
+/* ══ Format Selector ══ */
+function selectFormat(fmt){
+  selectedFormat = fmt;
+  document.querySelectorAll(".fmt-chip").forEach(c=>c.classList.remove("active"));
+  document.querySelector(`.fmt-chip[data-fmt="${fmt}"]`).classList.add("active");
+  updateFormatFields();
+  generateResume();
+}
+
+function updateFormatFields(){
+  const fmt = selectedFormat;
+  const allFields = ["fieldDOB","fieldGender","fieldNationality","fieldMarital","fieldPolitical","fieldVisa","fieldCEFR","fieldHobbies","fieldRefs"];
+  const showMap = {
+    standard:  [],
+    canada:    ["fieldHobbies"],
+    europe:    ["fieldDOB","fieldNationality","fieldMarital","fieldCEFR","fieldHobbies"],
+    china:     ["fieldDOB","fieldGender","fieldNationality","fieldMarital","fieldPolitical","fieldHobbies"],
+    australia: ["fieldHobbies","fieldRefs"],
+    uk:        ["fieldHobbies","fieldRefs"],
+    uae:       ["fieldDOB","fieldGender","fieldNationality","fieldMarital","fieldVisa"],
+  };
+  const show = showMap[fmt] || [];
+  allFields.forEach(id => document.getElementById(id).style.display = "none");
+  document.getElementById("extraFields").style.display = show.length ? "block" : "none";
+  show.forEach(id => document.getElementById(id).style.display = "block");
+
+  // Photo note
+  const noPhotoFmts = ["canada","uk","australia"];
+  const yesPhotoFmts = ["europe","china","uae"];
+  const note = document.getElementById("photoNote");
+  if(noPhotoFmts.includes(fmt)){
+    note.textContent = "⚠ Photo not recommended in this format";
+    note.style.color = "#f59e0b";
+  } else if(yesPhotoFmts.includes(fmt)){
+    note.textContent = "✓ Photo is recommended for this format";
+    note.style.color = "#22c55e";
+  } else {
+    note.textContent = "";
+  }
+}
+
+/* ══ Experience ══ */
+function addExperience(){
+  experiences.push({job:"",company:"",startDate:"",endDate:"",current:false,details:""});
+  renderExperienceInputs(); generateResume();
+}
+function removeExperience(i){ experiences.splice(i,1); renderExperienceInputs(); generateResume(); }
+function renderExperienceInputs(){
+  const c=document.getElementById("experienceContainer"); c.innerHTML="";
+  experiences.forEach((exp,i)=>{
+    const div=document.createElement("div"); div.className="dynamic-box";
+    div.innerHTML=`
+      <div class="card-header">
+        <span class="card-num">Experience #${i+1}</span>
+        <button class="btn btn-danger" style="margin:0;padding:6px 12px;font-size:12px;" onclick="removeExperience(${i})">✕ Remove</button>
+      </div>
+      <label>Job Title</label>
+      <input type="text" value="${esc(exp.job)}" placeholder="e.g. Frontend Developer"
+        oninput="experiences[${i}].job=this.value;generateResume()">
+      <label>Company</label>
+      <input type="text" value="${esc(exp.company)}" placeholder="e.g. Acme Corp"
+        oninput="experiences[${i}].company=this.value;generateResume()">
+      <label>Start Date</label>
+      <input type="text" value="${esc(exp.startDate)}" placeholder="Jan 2020"
+        oninput="experiences[${i}].startDate=this.value;generateResume()">
+      <label>End Date</label>
+      <input type="text" value="${esc(exp.endDate)}" placeholder="Dec 2023"
+        id="endDate_${i}" ${exp.current?"disabled style='opacity:.5'":""}
+        oninput="experiences[${i}].endDate=this.value;generateResume()">
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;">
+        <input type="checkbox" ${exp.current?"checked":""} style="width:auto;margin:0;"
+          onchange="experiences[${i}].current=this.checked;experiences[${i}].endDate='';renderExperienceInputs();generateResume();">
+        <span style="font-weight:500;color:#e2e8f0;text-transform:none;letter-spacing:0;">Currently working here</span>
+      </label>
+      <label>Details / Achievements</label>
+      <textarea placeholder="• Led a team of 5 developers&#10;• Reduced load time by 40%"
+        oninput="experiences[${i}].details=this.value;generateResume()">${esc(exp.details)}</textarea>`;
+    c.appendChild(div);
+  });
+}
+
+/* ══ Education ══ */
+function addEducation(){
+  educations.push({degree:"",institute:"",years:"",grade:""});
+  renderEducationInputs(); generateResume();
+}
+function removeEducation(i){ educations.splice(i,1); renderEducationInputs(); generateResume(); }
+function renderEducationInputs(){
+  const c=document.getElementById("educationContainer"); c.innerHTML="";
+  educations.forEach((edu,i)=>{
+    const div=document.createElement("div"); div.className="dynamic-box";
+    div.innerHTML=`
+      <div class="card-header">
+        <span class="card-num">Education #${i+1}</span>
+        <button class="btn btn-danger" style="margin:0;padding:6px 12px;font-size:12px;" onclick="removeEducation(${i})">✕ Remove</button>
+      </div>
+      <label>Degree / Qualification</label>
+      <input type="text" value="${esc(edu.degree)}" placeholder="e.g. BSc Computer Science"
+        oninput="educations[${i}].degree=this.value;generateResume()">
+      <label>Institution</label>
+      <input type="text" value="${esc(edu.institute)}" placeholder="e.g. MIT"
+        oninput="educations[${i}].institute=this.value;generateResume()">
+      <label>Years</label>
+      <input type="text" value="${esc(edu.years)}" placeholder="2016 – 2020"
+        oninput="educations[${i}].years=this.value;generateResume()">
+      <label>Grade / GPA <small style="text-transform:none;font-weight:400;">(optional)</small></label>
+      <input type="text" value="${esc(edu.grade)}" placeholder="3.8 / 4.0 or First Class"
+        oninput="educations[${i}].grade=this.value;generateResume()">`;
+    c.appendChild(div);
+  });
+}
+
+/* ══ Certifications ══ */
+function addCert(){
+  certs.push({name:"",issuer:"",year:""});
+  renderCertInputs(); generateResume();
+}
+function removeCert(i){ certs.splice(i,1); renderCertInputs(); generateResume(); }
+function renderCertInputs(){
+  const c=document.getElementById("certContainer"); c.innerHTML="";
+  certs.forEach((cert,i)=>{
+    const div=document.createElement("div"); div.className="dynamic-box";
+    div.innerHTML=`
+      <div class="card-header">
+        <span class="card-num">Cert #${i+1}</span>
+        <button class="btn btn-danger" style="margin:0;padding:6px 12px;font-size:12px;" onclick="removeCert(${i})">✕ Remove</button>
+      </div>
+      <label>Certification Name</label>
+      <input type="text" value="${esc(cert.name)}" placeholder="e.g. AWS Solutions Architect"
+        oninput="certs[${i}].name=this.value;generateResume()">
+      <label>Issuing Organization</label>
+      <input type="text" value="${esc(cert.issuer)}" placeholder="e.g. Amazon Web Services"
+        oninput="certs[${i}].issuer=this.value;generateResume()">
+      <label>Year</label>
+      <input type="text" value="${esc(cert.year)}" placeholder="2023"
+        oninput="certs[${i}].year=this.value;generateResume()">`;
+    c.appendChild(div);
+  });
+}
+
+/* ══ References (AU / UK) ══ */
+function addReference(){
+  references.push({name:"",role:"",company:"",phone:"",email:""});
+  renderReferenceInputs(); generateResume();
+}
+function removeReference(i){ references.splice(i,1); renderReferenceInputs(); generateResume(); }
+function renderReferenceInputs(){
+  const c=document.getElementById("refsContainer"); c.innerHTML="";
+  references.forEach((ref,i)=>{
+    const div=document.createElement("div"); div.className="ref-card";
+    div.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:700;color:#60a5fa;">Referee #${i+1}</span>
+        <button class="btn btn-danger" style="margin:0;padding:4px 10px;font-size:11px;" onclick="removeReference(${i})">✕</button>
+      </div>
+      <label>Full Name</label>
+      <input type="text" value="${esc(ref.name)}" placeholder="Dr. Jane Smith"
+        oninput="references[${i}].name=this.value;generateResume()">
+      <label>Job Title</label>
+      <input type="text" value="${esc(ref.role)}" placeholder="Senior Manager"
+        oninput="references[${i}].role=this.value;generateResume()">
+      <label>Company</label>
+      <input type="text" value="${esc(ref.company)}" placeholder="Acme Corp"
+        oninput="references[${i}].company=this.value;generateResume()">
+      <label>Phone</label>
+      <input type="text" value="${esc(ref.phone)}" placeholder="+61 400 000 000"
+        oninput="references[${i}].phone=this.value;generateResume()">
+      <label>Email</label>
+      <input type="text" value="${esc(ref.email)}" placeholder="jane@acme.com"
+        oninput="references[${i}].email=this.value;generateResume()">`;
+    c.appendChild(div);
+  });
+}
+
+/* ══ Helpers ══ */
+function esc(str){
+  return (str||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function safe(str){ return esc(str).replace(/\n/g,"<br>"); }
+
+/* ══ Collect all form data ══ */
+function collectFormData(){
+  const g = id => (document.getElementById(id)||{}).value||"";
+  return {
+    name:       g("name").trim(),
+    title:      g("title").trim(),
+    email:      g("email").trim(),
+    phone:      g("phone").trim(),
+    location:   g("location").trim(),
+    linkedin:   g("linkedin").trim(),
+    portfolio:  g("portfolio").trim(),
+    summary:    g("summary").trim(),
+    skills:     g("skills").split(",").map(s=>s.trim()).filter(Boolean),
+    languages:  g("languages").split(",").map(s=>s.trim()).filter(Boolean),
+    dob:        g("dob").trim(),
+    gender:     g("gender").trim(),
+    nationality:g("nationality").trim(),
+    marital:    g("marital").trim(),
+    political:  g("political").trim(),
+    visa:       g("visa").trim(),
+    hobbies:    g("hobbies").trim(),
+    cefrLangs:  g("cefrLangs").split(",").map(s=>s.trim()).filter(Boolean),
+    experiences, educations, certs, references, profileImage,
+  };
+}
+
+/* ══ Empty state check ══ */
+function isEmpty(d){
+  return !d.name && !d.title && !d.email && !d.summary
+    && d.experiences.length===0 && d.educations.length===0;
+}
+const EMPTY_SVG = `<div class="preview-empty">
+  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+    <rect x="3" y="3" width="18" height="18" rx="2"/>
+    <line x1="7" y1="8" x2="17" y2="8"/>
+    <line x1="7" y1="12" x2="17" y2="12"/>
+    <line x1="7" y1="16" x2="13" y2="16"/>
+  </svg>
+  <p>Start filling in your details<br>to see your resume here.</p>
+</div>`;
+
+/* ══ Generate Resume (dispatcher) ══ */
+function generateResume(){
+  const d = collectFormData();
+  if(isEmpty(d)){
+    document.getElementById("resumePreview").innerHTML = EMPTY_SVG;
+    return;
+  }
+  const renderers = {
+    standard:  renderStandard,
+    canada:    renderCanada,
+    europe:    renderEurope,
+    china:     renderChina,
+    australia: renderAustralia,
+    uk:        renderUK,
+    uae:       renderUAE,
+  };
+  document.getElementById("resumePreview").innerHTML =
+    (renderers[selectedFormat] || renderStandard)(d);
+}
+
+/* ════════════════════════════════════════════════
+   RENDER FUNCTIONS — one per country format
+   ════════════════════════════════════════════════ */
+
+/* ── Shared builders ── */
+function buildContactRow(d, color="#64748b"){
+  let p=[];
+  if(d.email)     p.push(`<span>✉ ${esc(d.email)}</span>`);
+  if(d.phone)     p.push(`<span>📞 ${esc(d.phone)}</span>`);
+  if(d.location)  p.push(`<span>📍 ${esc(d.location)}</span>`);
+  if(d.linkedin)  p.push(`<span>🔗 ${esc(d.linkedin)}</span>`);
+  if(d.portfolio) p.push(`<span>🌐 ${esc(d.portfolio)}</span>`);
+  return `<div class="resume-contact" style="color:${color};">${p.join("")}</div>`;
+}
+
+function buildExpSection(d, accentColor){
+  if(!d.experiences.length) return "";
+  let html="";
+  d.experiences.forEach(exp=>{
+    const dr = exp.startDate ? esc(exp.startDate)+" – "+(exp.current?"Present":esc(exp.endDate||"")) : (exp.current?"Present":esc(exp.endDate||""));
+    html+=`<div class="resume-item">
+      <div class="resume-item-header">
+        <h3>${esc(exp.job)||"<em style='color:#94a3b8'>Job Title</em>"}</h3>
+        ${dr?`<span class="years-badge">${dr}</span>`:""}
+      </div>
+      ${exp.company?`<div class="company" style="color:${accentColor};">${esc(exp.company)}</div>`:""}
+      ${exp.details?`<div class="details">${safe(exp.details)}</div>`:""}
+    </div>`;
+  });
+  return html;
+}
+
+function buildEduSection(d, accentColor){
+  if(!d.educations.length) return "";
+  let html="";
+  d.educations.forEach(edu=>{
+    html+=`<div class="resume-item">
+      <div class="resume-item-header">
+        <h3>${esc(edu.degree)||"<em style='color:#94a3b8'>Degree</em>"}</h3>
+        ${edu.years?`<span class="years-badge">${esc(edu.years)}</span>`:""}
+      </div>
+      ${edu.institute?`<div class="company" style="color:${accentColor};">${esc(edu.institute)}</div>`:""}
+      ${edu.grade?`<div class="details">Grade: ${esc(edu.grade)}</div>`:""}
+    </div>`;
+  });
+  return html;
+}
+
+function buildCertSection(d, accentColor){
+  if(!d.certs.length) return "";
+  let html="";
+  d.certs.forEach(cert=>{
+    if(!cert.name && !cert.issuer) return;
+    html+=`<div class="resume-item">
+      <div class="resume-item-header">
+        <h3>${esc(cert.name)}</h3>
+        ${cert.year?`<span class="years-badge">${esc(cert.year)}</span>`:""}
+      </div>
+      ${cert.issuer?`<div class="company" style="color:${accentColor};">${esc(cert.issuer)}</div>`:""}
+    </div>`;
+  });
+  return html;
+}
+
+function sectionHead(title, accentColor){
+  return `<div class="resume-section">
+    <h2 style="color:${accentColor};border-color:${accentColor}33;">${title}</h2>`;
+}
+
+/* ─────────────────────────────────────────
+   🌐 STANDARD (original look)
+───────────────────────────────────────── */
+function renderStandard(d){
+  const A = "#2563eb";
+  const avatar = d.profileImage
+    ? `<img class="resume-avatar" src="${d.profileImage}" alt="Profile">`
+    : `<div class="avatar-placeholder">${(d.name||"?")[0].toUpperCase()}</div>`;
+
+  const skillsHTML = d.skills.map(s=>`<span class="skill">${esc(s)}</span>`).join("");
+  const langHTML   = d.languages.map(l=>`<span class="lang">${esc(l)}</span>`).join("");
+  const expHTML    = buildExpSection(d, A);
+  const eduHTML    = buildEduSection(d, A);
+  const certHTML   = buildCertSection(d, A);
+
+  return `<div class="resume">
+    <div class="resume-header">
+      ${avatar}
+      <div class="resume-title-block">
+        <h1>${esc(d.name)||"Your Name"}</h1>
+        <h3 style="color:${A};">${esc(d.title)}</h3>
+        ${buildContactRow(d)}
+      </div>
+    </div>
+    ${d.summary?`${sectionHead("Professional Summary",A)}<p style="font-size:14px;line-height:1.7;color:#374151;">${safe(d.summary)}</p></div>`:""}
+    ${skillsHTML?`${sectionHead("Skills",A)}<div class="chips">${skillsHTML}</div></div>`:""}
+    ${langHTML?`${sectionHead("Languages",A)}<div class="chips">${langHTML}</div></div>`:""}
+    ${expHTML?`${sectionHead("Experience",A)}${expHTML}</div>`:""}
+    ${eduHTML?`${sectionHead("Education",A)}${eduHTML}</div>`:""}
+    ${certHTML?`${sectionHead("Certifications",A)}${certHTML}</div>`:""}
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   🇨🇦 CANADA — clean, no photo, red accent,
+   Core Competencies grid
+───────────────────────────────────────── */
+function renderCanada(d){
+  const A = "#cc0000";
+  const expHTML  = buildExpSection(d, A);
+  const eduHTML  = buildEduSection(d, A);
+  const certHTML = buildCertSection(d, A);
+
+  const skillsGrid = d.skills.length
+    ? `<div class="skills-grid">${d.skills.map(s=>`<div class="skill-line">${esc(s)}</div>`).join("")}</div>`
+    : "";
+  const langChips = d.languages.map(l=>`<span class="skill" style="background:#fff3f3;color:#cc0000;">${esc(l)}</span>`).join("");
+
+  return `<div class="resume" style="font-family:'DM Sans',sans-serif;">
+    <!-- Header -->
+    <div style="border-bottom:3px solid ${A};padding-bottom:18px;margin-bottom:20px;">
+      <h1 style="font-family:'Playfair Display',serif;font-size:32px;color:#0f172a;letter-spacing:-.3px;">${esc(d.name)||"Your Name"}</h1>
+      ${d.title?`<p style="font-size:16px;color:${A};font-weight:600;margin-top:4px;">${esc(d.title)}</p>`:""}
+      <div style="margin-top:10px;font-size:13px;color:#475569;display:flex;flex-wrap:wrap;gap:14px;">
+        ${d.email?`<span>✉ ${esc(d.email)}</span>`:""}
+        ${d.phone?`<span>📞 ${esc(d.phone)}</span>`:""}
+        ${d.location?`<span>📍 ${esc(d.location)}</span>`:""}
+        ${d.linkedin?`<span>🔗 ${esc(d.linkedin)}</span>`:""}
+        ${d.portfolio?`<span>🌐 ${esc(d.portfolio)}</span>`:""}
+      </div>
+    </div>
+
+    ${d.summary?`<div class="resume-section"><h2 style="color:${A};border-color:#ffcccc;">Professional Profile</h2>
+      <p style="font-size:14px;line-height:1.7;color:#374151;">${safe(d.summary)}</p></div>`:""}
+
+    ${skillsGrid?`<div class="resume-section"><h2 style="color:${A};border-color:#ffcccc;">Core Competencies</h2>${skillsGrid}</div>`:""}
+
+    ${expHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#ffcccc;">Professional Experience</h2>${expHTML}</div>`:""}
+    ${eduHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#ffcccc;">Education</h2>${eduHTML}</div>`:""}
+    ${certHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#ffcccc;">Certifications</h2>${certHTML}</div>`:""}
+
+    ${langChips?`<div class="resume-section"><h2 style="color:${A};border-color:#ffcccc;">Languages</h2><div class="chips">${langChips}</div></div>`:""}
+    ${d.hobbies?`<div class="resume-section"><h2 style="color:${A};border-color:#ffcccc;">Interests</h2><p style="font-size:13px;color:#475569;">${esc(d.hobbies)}</p></div>`:""}
+
+    <div style="margin-top:32px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:12px;color:#94a3b8;text-align:center;font-style:italic;">
+      References available upon request
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   🇪🇺 EUROPE (Europass-inspired)
+   Square photo, personal info table, CEFR
+───────────────────────────────────────── */
+function renderEurope(d){
+  const A = "#003399";
+
+  // Photo
+  const photoHTML = d.profileImage
+    ? `<img src="${d.profileImage}" style="width:100px;height:120px;object-fit:cover;border:1px solid #ccc;flex-shrink:0;" alt="Photo">`
+    : "";
+
+  // Personal info grid
+  let piRows = "";
+  const piFields = [
+    ["Date of Birth", d.dob], ["Nationality", d.nationality],
+    ["Marital Status", d.marital],
+    ["Email", d.email], ["Phone", d.phone], ["Location", d.location],
+  ];
+  piFields.forEach(([lbl,val])=>{
+    if(val) piRows+=`<div class="info-row"><span class="info-label">${lbl}:</span><span class="info-value">${esc(val)}</span></div>`;
+  });
+
+  // CEFR table
+  let cefrHTML = "";
+  if(d.cefrLangs.length){
+    const rows = d.cefrLangs.map(item=>{
+      const [lang,level] = item.split(":").map(s=>s.trim());
+      return `<tr><td>${esc(lang||item)}</td><td><span class="cefr-badge">${esc(level||"")}</span></td></tr>`;
+    }).join("");
+    cefrHTML = `<table class="cefr-table"><thead><tr><th>Language</th><th>Level</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } else if(d.languages.length){
+    cefrHTML = `<div class="chips">${d.languages.map(l=>`<span class="lang">${esc(l)}</span>`).join("")}</div>`;
+  }
+
+  const skillsHTML = d.skills.length
+    ? d.skills.map(s=>`<span class="skill" style="background:#e8eeff;color:#003399;">${esc(s)}</span>`).join("")
+    : "";
+
+  const expHTML  = buildExpSection(d, A);
+  const eduHTML  = buildEduSection(d, A);
+  const certHTML = buildCertSection(d, A);
+
+  return `<div class="resume" style="font-family:'DM Sans',sans-serif;">
+    <!-- EU Header -->
+    <div style="background:#003399;color:#fff;margin:-48px -52px 28px;padding:28px 52px;display:flex;align-items:center;gap:24px;">
+      ${photoHTML}
+      <div style="flex:1;">
+        <h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#fff;line-height:1.1;">${esc(d.name)||"Your Name"}</h1>
+        ${d.title?`<p style="font-size:15px;color:#93c5fd;margin-top:5px;font-weight:500;">${esc(d.title)}</p>`:""}
+        ${d.linkedin||d.portfolio?`<p style="font-size:12px;color:#bfdbfe;margin-top:8px;">${d.linkedin?esc(d.linkedin):""}${d.linkedin&&d.portfolio?" · ":""}${d.portfolio?esc(d.portfolio):""}</p>`:""}
+      </div>
+    </div>
+
+    <!-- Two-column body -->
+    <div style="display:flex;gap:28px;">
+      <!-- Left column: personal info + skills + languages -->
+      <div style="width:200px;flex-shrink:0;">
+        ${piRows?`<div style="margin-bottom:20px;"><h3 style="font-size:12px;font-weight:700;color:${A};text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid #003399;padding-bottom:4px;margin-bottom:10px;">Personal Info</h3>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">${piRows}</div></div>`:""}
+        ${skillsHTML?`<div style="margin-bottom:20px;"><h3 style="font-size:12px;font-weight:700;color:${A};text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid #003399;padding-bottom:4px;margin-bottom:10px;">Skills</h3>
+          <div class="chips" style="gap:5px;">${skillsHTML}</div></div>`:""}
+        ${cefrHTML?`<div style="margin-bottom:20px;"><h3 style="font-size:12px;font-weight:700;color:${A};text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid #003399;padding-bottom:4px;margin-bottom:10px;">Languages</h3>${cefrHTML}</div>`:""}
+        ${d.hobbies?`<div><h3 style="font-size:12px;font-weight:700;color:${A};text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid #003399;padding-bottom:4px;margin-bottom:10px;">Interests</h3>
+          <p style="font-size:12px;color:#475569;">${esc(d.hobbies)}</p></div>`:""}
+      </div>
+      <!-- Right column: summary + experience + education -->
+      <div style="flex:1;min-width:0;">
+        ${d.summary?`<div style="margin-bottom:20px;"><h2 style="font-family:'Playfair Display',serif;font-size:15px;color:${A};border-bottom:1.5px solid #93c5fd;padding-bottom:4px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Profile</h2>
+          <p style="font-size:13px;line-height:1.7;color:#374151;">${safe(d.summary)}</p></div>`:""}
+        ${expHTML?`<div style="margin-bottom:20px;"><h2 style="font-family:'Playfair Display',serif;font-size:15px;color:${A};border-bottom:1.5px solid #93c5fd;padding-bottom:4px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Work Experience</h2>${expHTML}</div>`:""}
+        ${eduHTML?`<div style="margin-bottom:20px;"><h2 style="font-family:'Playfair Display',serif;font-size:15px;color:${A};border-bottom:1.5px solid #93c5fd;padding-bottom:4px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Education</h2>${eduHTML}</div>`:""}
+        ${certHTML?`<div><h2 style="font-family:'Playfair Display',serif;font-size:15px;color:${A};border-bottom:1.5px solid #93c5fd;padding-bottom:4px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Certifications</h2>${certHTML}</div>`:""}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   🇨🇳 CHINA — structured table, photo box,
+   personal details grid, red accent
+───────────────────────────────────────── */
+function renderChina(d){
+  const A = "#cc0000";
+
+  const photoHTML = d.profileImage
+    ? `<img class="china-photo-box" src="${d.profileImage}" alt="Photo">`
+    : `<div class="china-photo-placeholder">📷<br>Photo</div>`;
+
+  // Personal details table cells
+  const piPairs = [
+    ["Name", d.name], ["Date of Birth", d.dob],
+    ["Gender", d.gender], ["Nationality", d.nationality],
+    ["Marital Status", d.marital], ["Political Affiliation", d.political],
+    ["Phone", d.phone], ["Email", d.email],
+    ["Location", d.location], ["Job Target", d.title],
+  ].filter(([,v])=>v);
+
+  // Build 2-col table rows
+  let tableRows = "";
+  for(let i=0;i<piPairs.length;i+=2){
+    const [l1,v1]=piPairs[i]; const p2=piPairs[i+1]||["",""];
+    tableRows+=`<tr>
+      <td style="font-weight:600;color:#374151;background:#fafafa;padding:7px 10px;border:1px solid #e2e8f0;width:18%;font-size:12px;">${l1}</td>
+      <td style="padding:7px 10px;border:1px solid #e2e8f0;font-size:13px;width:32%;">${esc(v1)}</td>
+      <td style="font-weight:600;color:#374151;background:#fafafa;padding:7px 10px;border:1px solid #e2e8f0;width:18%;font-size:12px;">${p2[0]}</td>
+      <td style="padding:7px 10px;border:1px solid #e2e8f0;font-size:13px;width:32%;">${esc(p2[1]||"")}</td>
+    </tr>`;
+  }
+
+  const skillChips = d.skills.map(s=>`<span style="display:inline-block;background:#fff0f0;color:#cc0000;padding:4px 12px;border-radius:4px;font-size:12px;margin:2px;">${esc(s)}</span>`).join("");
+  const langChips  = d.languages.map(l=>`<span style="display:inline-block;background:#f0fff4;color:#15803d;padding:4px 12px;border-radius:4px;font-size:12px;margin:2px;">${esc(l)}</span>`).join("");
+  const expHTML    = buildExpSection(d, A);
+  const eduHTML    = buildEduSection(d, A);
+  const certHTML   = buildCertSection(d, A);
+
+  function ch2(title, content){
+    return `<div class="resume-section">
+      <h2 style="font-size:14px;font-weight:700;color:#fff;background:${A};padding:6px 12px;border:none;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;">${title}</h2>
+      ${content}
+    </div>`;
+  }
+
+  return `<div class="resume" style="font-family:'DM Sans',sans-serif;">
+    <!-- China header: name left, photo right -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid ${A};">
+      <div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#0f172a;">${esc(d.name)||"姓名 / Name"}</h1>
+        ${d.title?`<p style="font-size:15px;color:${A};font-weight:600;margin-top:6px;">${esc(d.title)}</p>`:""}
+      </div>
+      ${photoHTML}
+    </div>
+
+    <!-- Personal details table -->
+    ${tableRows?`<div class="resume-section" style="margin-top:0;">
+      <h2 style="font-size:14px;font-weight:700;color:#fff;background:${A};padding:6px 12px;border:none;letter-spacing:.5px;text-transform:uppercase;margin-bottom:0;">Personal Information</h2>
+      <table style="width:100%;border-collapse:collapse;color:#374151;">${tableRows}</table>
+    </div>`:""}
+
+    ${d.summary?ch2("Career Objective",`<p style="font-size:13px;line-height:1.7;color:#374151;">${safe(d.summary)}</p>`):""}
+    ${expHTML?ch2("Work Experience",expHTML):""}
+    ${eduHTML?ch2("Education Background",eduHTML):""}
+    ${certHTML?ch2("Certifications",certHTML):""}
+    ${skillChips?ch2("Professional Skills",`<div>${skillChips}</div>`):""}
+    ${langChips?ch2("Language Proficiency",`<div>${langChips}</div>`):""}
+    ${d.hobbies?ch2("Hobbies & Interests",`<p style="font-size:13px;color:#475569;">${esc(d.hobbies)}</p>`):""}
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   🇦🇺 AUSTRALIA — no photo, green, referees
+───────────────────────────────────────── */
+function renderAustralia(d){
+  const A = "#00843d";
+  const expHTML  = buildExpSection(d, A);
+  const eduHTML  = buildEduSection(d, A);
+  const certHTML = buildCertSection(d, A);
+  const skillChips = d.skills.map(s=>`<span class="skill" style="background:#e6f4ed;color:#00843d;">${esc(s)}</span>`).join("");
+  const langChips  = d.languages.map(l=>`<span class="lang">${esc(l)}</span>`).join("");
+
+  // Referees
+  let refHTML = "";
+  if(d.references.length){
+    d.references.forEach(ref=>{
+      if(!ref.name) return;
+      refHTML+=`<div class="referee-card">
+        <div class="referee-name">${esc(ref.name)}</div>
+        ${ref.role?`<div class="referee-detail">${esc(ref.role)}${ref.company?" — "+esc(ref.company):""}</div>`:""}
+        ${ref.phone?`<div class="referee-detail">📞 ${esc(ref.phone)}</div>`:""}
+        ${ref.email?`<div class="referee-detail">✉ ${esc(ref.email)}</div>`:""}
+      </div>`;
+    });
+  } else {
+    refHTML = `<p style="font-size:13px;color:#64748b;font-style:italic;">Available upon request</p>`;
+  }
+
+  return `<div class="resume" style="font-family:'DM Sans',sans-serif;">
+    <!-- Header -->
+    <div style="border-left:5px solid ${A};padding-left:20px;margin-bottom:24px;">
+      <h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#0f172a;">${esc(d.name)||"Your Name"}</h1>
+      ${d.title?`<p style="font-size:15px;color:${A};font-weight:600;margin-top:4px;">${esc(d.title)}</p>`:""}
+      <div style="margin-top:10px;font-size:13px;color:#475569;display:flex;flex-wrap:wrap;gap:14px;">
+        ${d.email?`<span>✉ ${esc(d.email)}</span>`:""}
+        ${d.phone?`<span>📞 ${esc(d.phone)}</span>`:""}
+        ${d.location?`<span>📍 ${esc(d.location)}</span>`:""}
+        ${d.linkedin?`<span>🔗 ${esc(d.linkedin)}</span>`:""}
+        ${d.portfolio?`<span>🌐 ${esc(d.portfolio)}</span>`:""}
+      </div>
+    </div>
+
+    ${d.summary?`<div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Career Summary</h2>
+      <p style="font-size:14px;line-height:1.7;color:#374151;">${safe(d.summary)}</p></div>`:""}
+    ${skillChips?`<div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Key Skills</h2><div class="chips">${skillChips}</div></div>`:""}
+    ${expHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Employment History</h2>${expHTML}</div>`:""}
+    ${eduHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Education</h2>${eduHTML}</div>`:""}
+    ${certHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Certifications</h2>${certHTML}</div>`:""}
+    ${langChips?`<div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Languages</h2><div class="chips">${langChips}</div></div>`:""}
+    ${d.hobbies?`<div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Interests</h2><p style="font-size:13px;color:#475569;">${esc(d.hobbies)}</p></div>`:""}
+    <div class="resume-section"><h2 style="color:${A};border-color:#bbf7d0;">Referees</h2>${refHTML}</div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   🇬🇧 UNITED KINGDOM — no photo, navy,
+   clean minimal, references on request
+───────────────────────────────────────── */
+function renderUK(d){
+  const A = "#1e3a5f";
+  const expHTML  = buildExpSection(d, A);
+  const eduHTML  = buildEduSection(d, A);
+  const certHTML = buildCertSection(d, A);
+  const skillChips = d.skills.map(s=>`<span class="skill" style="background:#e8eef5;color:#1e3a5f;">${esc(s)}</span>`).join("");
+  const langChips  = d.languages.map(l=>`<span class="lang">${esc(l)}</span>`).join("");
+
+  let refHTML = "";
+  if(d.references.length){
+    d.references.forEach(ref=>{
+      if(!ref.name) return;
+      refHTML+=`<div class="referee-card">
+        <div class="referee-name">${esc(ref.name)}</div>
+        ${ref.role?`<div class="referee-detail">${esc(ref.role)}${ref.company?" | "+esc(ref.company):""}</div>`:""}
+        ${ref.phone?`<div class="referee-detail">T: ${esc(ref.phone)}</div>`:""}
+        ${ref.email?`<div class="referee-detail">E: ${esc(ref.email)}</div>`:""}
+      </div>`;
+    });
+  } else {
+    refHTML = `<p style="font-size:13px;color:#64748b;font-style:italic;">Available upon request</p>`;
+  }
+
+  return `<div class="resume" style="font-family:'DM Sans',sans-serif;">
+    <!-- UK Header: name centred with line under -->
+    <div style="text-align:center;margin-bottom:20px;padding-bottom:18px;border-bottom:2px solid ${A};">
+      <h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#0f172a;letter-spacing:1px;">${esc(d.name)||"Your Name"}</h1>
+      ${d.title?`<p style="font-size:14px;color:${A};font-weight:600;margin-top:5px;letter-spacing:.5px;text-transform:uppercase;">${esc(d.title)}</p>`:""}
+      <div style="margin-top:10px;font-size:12px;color:#475569;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;">
+        ${d.email?`<span>✉ ${esc(d.email)}</span>`:""}
+        ${d.phone?`<span>📞 ${esc(d.phone)}</span>`:""}
+        ${d.location?`<span>📍 ${esc(d.location)}</span>`:""}
+        ${d.linkedin?`<span>🔗 ${esc(d.linkedin)}</span>`:""}
+        ${d.portfolio?`<span>🌐 ${esc(d.portfolio)}</span>`:""}
+      </div>
+    </div>
+
+    ${d.summary?`<div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">Personal Statement</h2>
+      <p style="font-size:14px;line-height:1.7;color:#374151;">${safe(d.summary)}</p></div>`:""}
+    ${expHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">Employment History</h2>${expHTML}</div>`:""}
+    ${eduHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">Education & Qualifications</h2>${eduHTML}</div>`:""}
+    ${skillChips?`<div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">Skills</h2><div class="chips">${skillChips}</div></div>`:""}
+    ${certHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">Certifications</h2>${certHTML}</div>`:""}
+    ${langChips?`<div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">Languages</h2><div class="chips">${langChips}</div></div>`:""}
+    ${d.hobbies?`<div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">Interests & Hobbies</h2><p style="font-size:13px;color:#475569;">${esc(d.hobbies)}</p></div>`:""}
+    <div class="resume-section"><h2 style="color:${A};border-color:#b0c4d8;">References</h2>${refHTML}</div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   🇦🇪 UAE — photo, personal details table,
+   teal accent, visa status
+───────────────────────────────────────── */
+function renderUAE(d){
+  const A = "#005f73";
+  const avatar = d.profileImage
+    ? `<img class="resume-avatar" style="border-color:${A};" src="${d.profileImage}" alt="Profile">`
+    : `<div class="avatar-placeholder" style="background:linear-gradient(135deg,#005f73,#0a9396);">${(d.name||"?")[0].toUpperCase()}</div>`;
+
+  // Personal details sidebar
+  const piItems = [
+    ["DOB", d.dob], ["Gender", d.gender], ["Nationality", d.nationality],
+    ["Marital Status", d.marital], ["Visa Status", d.visa],
+  ].filter(([,v])=>v);
+
+  const piHTML = piItems.map(([l,v])=>`
+    <div style="display:flex;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #e2e8f0;">
+      <span style="font-weight:700;color:#005f73;min-width:90px;">${l}:</span>
+      <span style="color:#374151;">${esc(v)}</span>
+    </div>`).join("");
+
+  const skillChips = d.skills.map(s=>`<span class="skill" style="background:#e0f4f7;color:#005f73;">${esc(s)}</span>`).join("");
+  const langChips  = d.languages.map(l=>`<span class="lang">${esc(l)}</span>`).join("");
+  const expHTML    = buildExpSection(d, A);
+  const eduHTML    = buildEduSection(d, A);
+  const certHTML   = buildCertSection(d, A);
+
+  return `<div class="resume" style="font-family:'DM Sans',sans-serif;">
+    <!-- UAE Header with teal banner -->
+    <div style="background:${A};color:#fff;margin:-48px -52px 0;padding:28px 52px 22px;">
+      <div style="display:flex;align-items:center;gap:22px;">
+        ${avatar}
+        <div style="flex:1;">
+          <h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#fff;">${esc(d.name)||"Your Name"}</h1>
+          ${d.title?`<p style="font-size:14px;color:#94d2bd;margin-top:5px;font-weight:500;">${esc(d.title)}</p>`:""}
+          <div style="margin-top:8px;font-size:12px;color:#cae9ff;display:flex;flex-wrap:wrap;gap:12px;">
+            ${d.email?`<span>✉ ${esc(d.email)}</span>`:""}
+            ${d.phone?`<span>📞 ${esc(d.phone)}</span>`:""}
+            ${d.location?`<span>📍 ${esc(d.location)}</span>`:""}
+            ${d.linkedin?`<span>🔗 ${esc(d.linkedin)}</span>`:""}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body: two columns -->
+    <div style="display:flex;gap:24px;margin-top:24px;">
+      <!-- Sidebar -->
+      <div style="width:180px;flex-shrink:0;">
+        ${piHTML?`<div style="margin-bottom:18px;"><h3 style="font-size:12px;font-weight:700;color:${A};text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid ${A};padding-bottom:4px;margin-bottom:8px;">Personal Info</h3>${piHTML}</div>`:""}
+        ${skillChips?`<div style="margin-bottom:18px;"><h3 style="font-size:12px;font-weight:700;color:${A};text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid ${A};padding-bottom:4px;margin-bottom:8px;">Skills</h3><div class="chips" style="gap:4px;">${skillChips}</div></div>`:""}
+        ${langChips?`<div><h3 style="font-size:12px;font-weight:700;color:${A};text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid ${A};padding-bottom:4px;margin-bottom:8px;">Languages</h3><div class="chips" style="gap:4px;">${langChips}</div></div>`:""}
+      </div>
+      <!-- Main -->
+      <div style="flex:1;min-width:0;">
+        ${d.summary?`<div class="resume-section"><h2 style="color:${A};border-color:#94d2bd;">Career Objective</h2>
+          <p style="font-size:13px;line-height:1.7;color:#374151;">${safe(d.summary)}</p></div>`:""}
+        ${expHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#94d2bd;">Work Experience</h2>${expHTML}</div>`:""}
+        ${eduHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#94d2bd;">Education</h2>${eduHTML}</div>`:""}
+        ${certHTML?`<div class="resume-section"><h2 style="color:${A};border-color:#94d2bd;">Certifications</h2>${certHTML}</div>`:""}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════
+   PDF Download
+════════════════════════════════════════ */
+function downloadPDF(){
+  const name = document.getElementById("name").value.trim() || "resume";
+  const fmt  = selectedFormat.charAt(0).toUpperCase()+selectedFormat.slice(1);
+  const origTitle = document.title;
+  document.title = `${name} – ${fmt} Resume`;
+  window.print();
+  document.title = origTitle;
+}
+
+/* ════════════════════════════════════════
+   Save / Load Draft
+════════════════════════════════════════ */
+function saveData(){
+  const g = id => document.getElementById(id)?.value || "";
+  const data = {
+    format:     selectedFormat,
+    name:       g("name"), title:     g("title"), email:    g("email"),
+    phone:      g("phone"), location: g("location"), linkedin: g("linkedin"),
+    portfolio:  g("portfolio"), summary: g("summary"),
+    skills:     g("skills"), languages: g("languages"),
+    dob:        g("dob"), gender: g("gender"), nationality: g("nationality"),
+    marital:    g("marital"), political: g("political"), visa: g("visa"),
+    hobbies:    g("hobbies"), cefrLangs: g("cefrLangs"),
+    experiences, educations, certs, references,
+  };
+  try{
+    localStorage.setItem("resumeDraft", JSON.stringify(data));
+    showToast("✅ Draft saved!");
+  }catch(e){ showToast("❌ Could not save draft.", true); }
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem("resumeDraft");
+    if(!raw){ showToast("No saved draft found.", true); return; }
+    const d = JSON.parse(raw);
+    const s = (id,val) => { const el=document.getElementById(id); if(el) el.value=val||""; };
+    s("name",d.name); s("title",d.title); s("email",d.email); s("phone",d.phone);
+    s("location",d.location); s("linkedin",d.linkedin); s("portfolio",d.portfolio);
+    s("summary",d.summary); s("skills",d.skills); s("languages",d.languages);
+    s("dob",d.dob); s("gender",d.gender); s("nationality",d.nationality);
+    s("marital",d.marital); s("political",d.political); s("visa",d.visa);
+    s("hobbies",d.hobbies); s("cefrLangs",d.cefrLangs);
+    experiences = d.experiences||[]; educations = d.educations||[];
+    certs = d.certs||[]; references = d.references||[];
+    if(d.format) selectFormat(d.format);
+    renderExperienceInputs(); renderEducationInputs();
+    renderCertInputs(); renderReferenceInputs();
+    updateCounter(); generateResume();
+    showToast("✅ Draft loaded!");
+  }catch(e){ showToast("❌ Failed to load draft.", true); }
+}
+
+function clearAll(){
+  if(!confirm("Clear all data? This cannot be undone.")) return;
+  ["name","title","email","phone","location","linkedin","portfolio","summary","skills","languages",
+   "dob","gender","nationality","marital","political","visa","hobbies","cefrLangs"]
+    .forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
+  profileImage=""; experiences=[]; educations=[]; certs=[]; references=[];
+  renderExperienceInputs(); renderEducationInputs(); renderCertInputs(); renderReferenceInputs();
+  updateCounter(); generateResume();
+  showToast("🗑 All data cleared.");
+}
+
+/* ════════════════════════════════════════
+   AI Summary — via Cloudflare Worker
+════════════════════════════════════════ */
+function buildPrompt(){
+  const g = id => document.getElementById(id)?.value.trim() || "";
+  const name    = g("name"), title = g("title"), skills = g("skills"), location = g("location");
+  const expList = experiences.map(e=>`${e.job} at ${e.company}`).filter(s=>s.trim()!=="at").join(", ");
+  const eduList = educations.map(e=>`${e.degree} from ${e.institute}`).filter(s=>s.trim()!=="from").join(", ");
+  const fmtNote = selectedFormat!=="standard" ? `\n- Target format: ${selectedFormat.toUpperCase()} resume` : "";
+  return `Write a concise, compelling professional summary for a resume. Return ONLY the summary paragraph (3–5 sentences, max 120 words). No headings, no bullet points, no extra commentary.
+
+Person details:
+- Name: ${name||"not provided"}
+- Job title: ${title||"not provided"}
+- Skills: ${skills||"not provided"}
+- Location: ${location||"not provided"}
+- Experience: ${expList||"not provided"}
+- Education: ${eduList||"not provided"}${fmtNote}
+
+Write in third-person implied (no "I"), professional tone, suitable for a top resume.`;
+}
+
+async function generateWithClaude(){
+  const btn = document.getElementById("claudeBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="ai-spinner"></span> Generating…`;
+  try{
+    const response = await fetch(WORKER_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"gemini-2.0-flash",
+        prompt: buildPrompt(),
+        systemPrompt:"You are an expert resume writer. Write professional, tailored resume summaries. Return only the summary text with no preamble, headers or commentary."
+      })
+    });
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || "Worker error "+response.status);
+    const text = (data.text||"").trim();
+    if(text){
+      document.getElementById("summary").value = text;
+      updateCounter(); generateResume();
+      showToast("✦ AI wrote your summary!");
+    } else { throw new Error("Empty response."); }
+  }catch(e){
+    showToast("❌ Error: "+e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg> ✦ Write with AI`;
+  }
+}
+
+function generateWithChatGPT(){
+  const prompt  = buildPrompt();
+  const encoded = encodeURIComponent(prompt);
+  window.open(`https://chatgpt.com/?q=${encoded}`, "_blank");
+  showToast("✦ ChatGPT opened — copy the result back here.");
+}
+
+/* ════════════════════════════════════════
+   Init
+════════════════════════════════════════ */
+generateResume();
+
+</script>
+<!-- ═══ AI Biz Tools — 3D interactions (injected) ═══ -->
+<script>
+(function () {
+    document.documentElement.classList.add('js-anim');
+
+    // 3D tilt + glare on tool cards
+    var cards = document.querySelectorAll('.tool-card');
+    cards.forEach(function (card) {
+        card.addEventListener('mousemove', function (e) {
+            var r = card.getBoundingClientRect();
+            var x = (e.clientX - r.left) / r.width;
+            var y = (e.clientY - r.top) / r.height;
+            card.style.transform = 'perspective(900px) rotateY(' + ((x - 0.5) * 10) + 'deg) rotateX(' + ((0.5 - y) * 10) + 'deg) translateY(-6px)';
+            card.style.setProperty('--mx', (x * 100) + '%');
+            card.style.setProperty('--my', (y * 100) + '%');
+        });
+        card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+    });
+
+    // Scroll reveal
+    if ('IntersectionObserver' in window && cards.length) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('revealed'); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.12 });
+        cards.forEach(function (c) { io.observe(c); });
+    } else {
+        cards.forEach(function (c) { c.classList.add('revealed'); });
+    }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Cover Letter Generator — AI Biz Tools</title>
+<meta name="description" content="Generate professional, job-winning cover letters instantly using AI. Free tool — no signup required.">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+/* ── Reset ── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: #0f172a;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Header ── */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 8%;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(59, 130, 246, 0.15);
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #3b82f6;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+}
+
+.logo span { color: white; }
+
+.back-btn {
+    text-decoration: none;
+    background: transparent;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.back-btn:hover {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: #3b82f6;
+}
+
+/* ── Hero ── */
+.page-hero {
+    text-align: center;
+    padding: 64px 20px 40px;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    position: relative;
+    overflow: hidden;
+}
+
+.page-hero::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.1), transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    color: #93c5fd;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 50px;
+    margin-bottom: 22px;
+    letter-spacing: 0.3px;
+}
+
+.page-hero h1 {
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+}
+
+.page-hero h1 span {
+    color: #3b82f6;
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.page-hero p {
+    color: #64748b;
+    font-size: 17px;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.75;
+}
+
+/* ── Main Wrapper ── */
+.main-wrap {
+    flex: 1;
+    width: 90%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 48px 0 72px;
+}
+
+/* ── Two-column grid ── */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: start;
+}
+
+/* ── Form Box ── */
+.form-box {
+    background: #1e293b;
+    padding: 36px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.form-box h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 26px;
+    color: #e2e8f0;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+/* FIX: font-family explicitly set on all form elements */
+.input-group input,
+.input-group textarea,
+.input-group select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 10px;
+    background: #0f172a;
+    color: white;
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.input-group input::placeholder,
+.input-group textarea::placeholder {
+    color: #475569;
+}
+
+.input-group input:focus,
+.input-group textarea:focus,
+.input-group select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+/* FIX: textarea resize + proper font */
+.input-group textarea {
+    resize: vertical;
+    min-height: 110px;
+    max-height: 260px;
+    line-height: 1.65;
+}
+
+/* Select wrapper */
+.select-wrap { position: relative; }
+
+.select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    pointer-events: none;
+    font-size: 14px;
+}
+
+.input-group select option { background: #1e293b; }
+
+/* Style chips */
+.tone-row {
+    margin-bottom: 24px;
+}
+
+.tone-row > p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 12px;
+}
+
+.tone-chips {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.tone-chip {
+    padding: 8px 16px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: 'Poppins', sans-serif;
+}
+
+.tone-chip:hover { border-color: #3b82f6; color: #93c5fd; }
+
+.tone-chip.active {
+    background: rgba(59, 130, 246, 0.15);
+    border-color: #3b82f6;
+    color: #93c5fd;
+}
+
+/* Error message — FIX: no alert(), inline error only */
+.error-msg {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    color: #f87171;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+}
+
+/* Generate button */
+.generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: #3b82f6;
+    border: none;
+    color: white;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.1s, opacity 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.generate-btn:hover:not(:disabled) { background: #2563eb; }
+.generate-btn:active:not(:disabled) { transform: scale(0.98); }
+.generate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Spinner inside button */
+.btn-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+    flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Preview Box ── */
+.preview-box {
+    background: #1e293b;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    position: sticky;
+    top: 90px;
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 28px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.preview-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.preview-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-copy {
+    background: transparent;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
+}
+
+.btn-copy:hover {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: #3b82f6;
+}
+
+.btn-copy.copied {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: #22c55e;
+    color: #86efac;
+}
+
+.btn-print {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+}
+
+.btn-print:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: white;
+}
+
+/* Letter document area */
+.letter-doc {
+    background: white;
+    margin: 24px;
+    border-radius: 12px;
+    padding: 40px 44px;
+    min-height: 480px;
+    max-height: 580px;
+    overflow-y: auto;
+}
+
+.letter-doc::-webkit-scrollbar { width: 5px; }
+.letter-doc::-webkit-scrollbar-track { background: #f1f5f9; }
+.letter-doc::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+/* Placeholder state */
+.letter-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 420px;
+    color: #94a3b8;
+    text-align: center;
+    gap: 14px;
+}
+
+.letter-placeholder svg { opacity: 0.35; }
+.letter-placeholder p { font-size: 14px; color: #64748b; max-width: 260px; line-height: 1.6; }
+
+/* Rendered letter */
+#letterOutput {
+    display: none;
+    color: #111827;
+    font-size: 14px;
+    line-height: 1.85;
+    white-space: pre-wrap;
+}
+
+/* Streaming cursor */
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+.cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: #3b82f6;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    animation: blink 0.8s infinite;
+}
+
+/* Word count bar */
+.letter-footer {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+    color: #475569;
+}
+
+/* ── Print styles ── */
+@media print {
+    header, .form-box, .preview-header, .preview-actions, .letter-footer, .back-btn { display: none !important; }
+    body { background: white; }
+    .main-wrap, .main-grid { display: block; width: 100%; padding: 0; margin: 0; }
+    .preview-box { border: none; box-shadow: none; position: static; }
+    .letter-doc { box-shadow: none; border: none; max-height: none; margin: 0; padding: 20px; }
+    #letterOutput { display: block !important; }
+}
+
+/* ── Footer ── */
+footer {
+    text-align: center;
+    padding: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    color: #475569;
+    font-size: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+
+.footer-links { display: flex; gap: 20px; }
+
+.footer-links a {
+    color: #475569;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover { color: #3b82f6; }
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .preview-box { position: static; }
+    .letter-doc { max-height: 460px; }
+}
+
+@media (max-width: 540px) {
+    header { padding: 16px 5%; }
+    .form-box { padding: 24px 20px; }
+    .letter-doc { padding: 28px 22px; margin: 16px; }
+    .preview-header { padding: 18px 20px 14px; }
+}
+
+
+</style>
+<!-- ═══ AI Biz Tools — 3D Design Overhaul (injected) ═══ -->
+<style>
+/* ── Animated aurora backdrop ── */
+body { background:#070d1d !important; }
+body::before {
+    content:''; position:fixed; inset:-20%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 15% 20%, rgba(59,130,246,0.20), transparent 60%),
+      radial-gradient(700px 500px at 85% 15%, rgba(139,92,246,0.16), transparent 60%),
+      radial-gradient(800px 600px at 50% 90%, rgba(14,165,233,0.12), transparent 60%);
+    animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+body > * { position:relative; z-index:1; }
+
+/* ── Glass + depth on cards & panels ── */
+.tool-card, .form-box, .preview-box, .newsletter-box, .page-row, .referee-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)) !important;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(96,165,250,0.28) !important;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.09) !important;
+    transform-style: preserve-3d;
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+}
+.tool-card:hover, .page-row:hover, .referee-card:hover {
+    border-color: rgba(96,165,250,0.65) !important;
+    box-shadow: 0 34px 64px rgba(0,0,0,0.55), 0 0 32px rgba(59,130,246,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+}
+
+/* Glare sweep following the cursor (JS sets --mx/--my) */
+.tool-card { position:relative; overflow:hidden; }
+.tool-card::after {
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+    background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.14), transparent 45%);
+}
+.tool-card:hover::after { opacity:1; }
+
+/* Floating 3D icons */
+.tool-icon-wrap {
+    transform: translateZ(35px);
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,0.45));
+    animation: iconFloat 5s ease-in-out infinite;
+}
+@keyframes iconFloat { 0%,100% { transform: translateZ(35px) translateY(0); } 50% { transform: translateZ(35px) translateY(-7px); } }
+
+/* ── Premium gradient buttons with depth ── */
+.hero-btn, .nav-btn, .tool-btn, .generate-btn, .btn-primary, .action-btn {
+    background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
+    box-shadow: 0 12px 26px rgba(59,130,246,0.40), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+    transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+.hero-btn:hover, .nav-btn:hover, .tool-btn:hover, .generate-btn:hover, .btn-primary:hover, .action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(124,58,237,0.45), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+    filter: brightness(1.08);
+}
+.hero-btn:active, .nav-btn:active, .tool-btn:active, .generate-btn:active, .btn-primary:active, .action-btn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* ── Headline glow ── */
+.page-hero h1 span, .hero-content h1 span, .hero h1 span {
+    filter: drop-shadow(0 0 22px rgba(59,130,246,0.45));
+}
+
+/* ── Inputs: soft depth + focus glow ── */
+input, textarea, select { transition: box-shadow .25s ease, border-color .25s ease; }
+input:focus, textarea:focus, select:focus {
+    border-color:#3b82f6 !important; outline:none;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.28), 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* ── Scroll reveal (only when JS enables it) ── */
+html.js-anim .tool-card { opacity:0; transform: translateY(26px); }
+html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1.2); }
+
+/* ── PDF editor drop zone: alive ── */
+.drop-zone { transition: all .3s ease; box-shadow: inset 0 0 40px rgba(59,130,246,0.06); }
+.drop-zone:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(0,0,0,0.4), inset 0 0 50px rgba(59,130,246,0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+    body::before, .tool-icon-wrap { animation: none !important; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- Header -->
+<header>
+    <a href="index.html" class="logo">AI <span>Biz Tools</span></a>
+    <a href="index.html" class="back-btn">← Back Home</a>
+</header>
+
+<!-- Hero -->
+<section class="page-hero">
+    <div class="badge">✉️ AI-Powered Writing</div>
+    <h1>AI Cover Letter <span>Generator</span></h1>
+    <p>Create professional, job-winning cover letters tailored to any role — in seconds.</p>
+</section>
+
+
+<!-- Main -->
+<div class="main-wrap">
+    <div class="main-grid">
+
+        <!-- LEFT: Form -->
+        <div class="form-box">
+            <h2>Fill Your Details</h2>
+
+            <div class="input-group">
+                <label>Your Full Name</label>
+                <input type="text" id="name" placeholder="e.g. Sarah Ahmed">
+            </div>
+
+            <div class="input-group">
+                <label>Job Position</label>
+                <input type="text" id="position" placeholder="e.g. Senior Marketing Manager">
+            </div>
+
+            <div class="input-group">
+                <label>Company Name</label>
+                <input type="text" id="company" placeholder="e.g. Google, Microsoft, Shopify">
+            </div>
+
+            <div class="input-group">
+                <label>Your Experience</label>
+                <textarea id="experience" placeholder="e.g. 4 years in digital marketing, managed campaigns for e-commerce brands, led a team of 5..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label>Key Skills</label>
+                <textarea id="skills" placeholder="e.g. SEO, content strategy, Google Ads, team leadership, data analysis..."></textarea>
+            </div>
+
+            <!-- Tone chips replacing dropdown — FIX: more intuitive UX -->
+            <div class="tone-row">
+                <p>Cover Letter Tone</p>
+                <div class="tone-chips">
+                    <button class="tone-chip active" data-tone="Professional" onclick="selectTone(this)">Professional</button>
+                    <button class="tone-chip" data-tone="Creative" onclick="selectTone(this)">Creative</button>
+                    <button class="tone-chip" data-tone="Formal" onclick="selectTone(this)">Formal</button>
+                    <button class="tone-chip" data-tone="Modern" onclick="selectTone(this)">Modern</button>
+                    <button class="tone-chip" data-tone="Confident" onclick="selectTone(this)">Confident</button>
+                </div>
+            </div>
+
+            <!-- FIX: inline error instead of alert() -->
+            <div class="error-msg" id="errorMsg">
+                ⚠ <span id="errorText">Please fill in all required fields.</span>
+            </div>
+
+            <button class="generate-btn" id="generateBtn" onclick="generateLetter()">
+                <div class="btn-spinner" id="btnSpinner"></div>
+                <span id="btnText">✨ Generate Cover Letter</span>
+            </button>
+        </div>
+
+        <!-- RIGHT: Preview -->
+        <div class="preview-box">
+            <div class="preview-header">
+                <h2>Generated Cover Letter</h2>
+                <div class="preview-actions">
+                    <button class="action-btn btn-copy" id="copyBtn" onclick="copyLetter()">📋 Copy</button>
+                    <button class="action-btn btn-print" onclick="window.print()">🖨 Print</button>
+                </div>
+            </div>
+
+            <div class="letter-doc" id="letterDoc">
+                <!-- Placeholder -->
+                <div class="letter-placeholder" id="placeholder">
+                    <svg width="52" height="52" fill="none" viewBox="0 0 24 24" stroke="#3b82f6" stroke-width="1.3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0119 9.414V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <p>Your AI-generated cover letter will appear here after you fill in your details.</p>
+                </div>
+
+                <!-- Letter output -->
+                <div id="letterOutput"></div>
+            </div>
+
+            <div class="letter-footer" id="letterFooter">
+                <span id="wordCount"></span>
+                <span>Ready to copy or print</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <span>© 2026 AI Biz Tools — All Rights Reserved</span>
+    <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="#">Privacy Policy</a>
+    </div>
+</footer>
+
+<script>
+
+let selectedTone = "Professional";
+let generatedText = "";
+
+function selectTone(el) {
+    document.querySelectorAll('.tone-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedTone = el.dataset.tone;
+}
+
+async function generateLetter() {
+
+    const name       = document.getElementById("name").value.trim();
+    const position   = document.getElementById("position").value.trim();
+    const company    = document.getElementById("company").value.trim();
+    const experience = document.getElementById("experience").value.trim();
+    const skills     = document.getElementById("skills").value.trim();
+
+    const errorMsg  = document.getElementById("errorMsg");
+    const errorText = document.getElementById("errorText");
+    const btn       = document.getElementById("generateBtn");
+    const btnText   = document.getElementById("btnText");
+    const spinner   = document.getElementById("btnSpinner");
+    const output    = document.getElementById("letterOutput");
+    const pholder   = document.getElementById("placeholder");
+    const footer    = document.getElementById("letterFooter");
+    const copyBtn   = document.getElementById("copyBtn");
+    const wordCount = document.getElementById("wordCount");
+
+    // FIX: Proper field-by-field validation — no alert()
+    errorMsg.style.display = "none";
+
+    if (!name) {
+        errorText.textContent = "Please enter your name.";
+        errorMsg.style.display = "flex";
+        document.getElementById("name").focus();
+        return;
+    }
+    if (!position) {
+        errorText.textContent = "Please enter the job position.";
+        errorMsg.style.display = "flex";
+        document.getElementById("position").focus();
+        return;
+    }
+    if (!company) {
+        errorText.textContent = "Please enter the company name.";
+        errorMsg.style.display = "flex";
+        document.getElementById("company").focus();
+        return;
+    }
+    if (!experience) {
+        errorText.textContent = "Please describe your experience.";
+        errorMsg.style.display = "flex";
+        document.getElementById("experience").focus();
+        return;
+    }
+
+    // Loading state
+    btn.disabled = true;
+    btnText.textContent = "Generating...";
+    spinner.style.display = "block";
+    generatedText = "";
+
+    // Show output area, hide placeholder
+    pholder.style.display = "none";
+    output.style.display = "block";
+    output.innerHTML = '<span style="color:#64748b;font-size:14px">⏳ Generating your cover letter…</span>';
+    footer.style.display = "none";
+    copyBtn.classList.remove("copied");
+    copyBtn.innerHTML = "📋 Copy";
+
+    const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+    const prompt = `Write a ${selectedTone.toLowerCase()} cover letter for a job application with these details:
+
+- Applicant Name: ${name}
+- Job Position: ${position}
+- Company Name: ${company}
+- Experience: ${experience}
+- Skills: ${skills || "not specified"}
+- Tone: ${selectedTone}
+- Date: ${today}
+
+Write a complete, compelling cover letter. Start with the date and applicant's name at the top, then "Dear Hiring Manager," — include 3–4 well-written paragraphs that open with a strong hook, discuss relevant experience and skills, show genuine interest in ${company}, and close with a confident call to action. End with "Sincerely," and the applicant's name. Do NOT add any explanations or meta-commentary — output only the letter text itself.`;
+
+    const WORKER_URL = "https://aibiztools.arslan9zaki.workers.dev";
+    const systemPrompt = "You are a professional career coach and expert cover letter writer. Write polished, personalized cover letters that help candidates stand out. Output only the letter — no preamble, no commentary.";
+
+    try {
+        const response = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                model: "gemini-2.0-flash",
+                prompt,
+                systemPrompt
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Worker error " + response.status);
+        }
+
+        generatedText = (data.text || "").trim();
+        output.innerHTML = "";
+        output.textContent = generatedText;
+
+        // Word count
+        const words = generatedText.split(/\s+/).filter(Boolean).length;
+        wordCount.textContent = words + " words";
+        footer.style.display = "flex";
+
+    } catch (err) {
+        output.textContent = "⚠ Error: " + (err.message || "Something went wrong. Please try again.");
+    }
+
+    // Reset button
+    btn.disabled = false;
+    btnText.textContent = "✨ Generate Again";
+    spinner.style.display = "none";
+}
+
+function copyLetter() {
+    if (!generatedText) return;
+
+    const btn = document.getElementById("copyBtn");
+
+    navigator.clipboard.writeText(generatedText).then(() => {
+        btn.classList.add("copied");
+        btn.innerHTML = "✓ Copied!";
+        setTimeout(() => {
+            btn.classList.remove("copied");
+            btn.innerHTML = "📋 Copy";
+        }, 2500);
+    }).catch(() => {
+        // Fallback for older browsers
+        const ta = document.createElement("textarea");
+        ta.value = generatedText;
+        ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        btn.classList.add("copied");
+        btn.innerHTML = "✓ Copied!";
+        setTimeout(() => {
+            btn.classList.remove("copied");
+            btn.innerHTML = "📋 Copy";
+        }, 2500);
+    });
+}
+
+</script>
+<!-- ═══ AI Biz Tools — 3D interactions (injected) ═══ -->
+<script>
+(function () {
+    document.documentElement.classList.add('js-anim');
+
+    // 3D tilt + glare on tool cards
+    var cards = document.querySelectorAll('.tool-card');
+    cards.forEach(function (card) {
+        card.addEventListener('mousemove', function (e) {
+            var r = card.getBoundingClientRect();
+            var x = (e.clientX - r.left) / r.width;
+            var y = (e.clientY - r.top) / r.height;
+            card.style.transform = 'perspective(900px) rotateY(' + ((x - 0.5) * 10) + 'deg) rotateX(' + ((0.5 - y) * 10) + 'deg) translateY(-6px)';
+            card.style.setProperty('--mx', (x * 100) + '%');
+            card.style.setProperty('--my', (y * 100) + '%');
+        });
+        card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+    });
+
+    // Scroll reveal
+    if ('IntersectionObserver' in window && cards.length) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('revealed'); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.12 });
+        cards.forEach(function (c) { io.observe(c); });
+    } else {
+        cards.forEach(function (c) { c.classList.add('revealed'); });
+    }
+})();
+</script>
+
+</body>
+</html>
