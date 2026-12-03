@@ -160,9 +160,11 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(origin || ALLOWED_ORIGINS[0]) });
     }
-    if (!origin) return jsonError("Origin not allowed", 403, ALLOWED_ORIGINS[0]);
 
-    // Health check — shows which providers are configured (prefix only, never the key)
+    // Health check — public status page. Served even without an Origin header
+    // (a direct browser visit sends none), so visiting the worker URL shows
+    // friendly status JSON instead of a scary "Origin not allowed" error.
+    // POST generation calls below still require an allowed Origin.
     if (request.method === "GET") {
       const gKey = env.GEMINI_API_KEY || "";
       const oKey = env.OPENROUTER_API_KEY || "";
@@ -174,9 +176,10 @@ export default {
         openrouterConfigured: oKey.length > 0,
         openrouterKeyPrefix:  oKey.length > 0 ? oKey.slice(0, 12) + "..." : "NOT SET",
         timestamp:            Date.now()
-      }, origin);
+      }, origin || ALLOWED_ORIGINS[0]);
     }
 
+    if (!origin) return jsonError("Origin not allowed", 403, ALLOWED_ORIGINS[0]);
     if (request.method !== "POST") return jsonError("Use POST", 405, origin);
     if (!env.GEMINI_API_KEY && !env.OPENROUTER_API_KEY) return jsonError("No API keys configured", 500, origin);
 
