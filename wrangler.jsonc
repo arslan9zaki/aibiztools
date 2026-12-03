@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aibiztools",
+  "compatibility_date": "2026-05-20",
+
+  // "main" points to the Worker script
+  "main": "worker.js",
+
+  // NOTE: no "assets" block — the HTML files are served by GitHub Pages
+  // (arslan9zaki.github.io). This Worker is a pure API proxy.
+
+  "observability": {
+    "enabled": true
+  },
+
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
