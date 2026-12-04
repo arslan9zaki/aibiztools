@@ -25,7 +25,7 @@ jobs:
       - name: Assemble flat site
         run: |
           mkdir -p _site
-          cp index.html sitemap.xml robots.txt _site/
+          cp index.html sitemap.xml robots.txt theme.css theme.js _site/
           cp public/tools/*.html _site/
           cp public/pages/*.html _site/
           cp public/blog/*.html public/blog/posts.json _site/
