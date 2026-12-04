@@ -2,27 +2,57 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
 <url>
-<loc>https://aibiztools.netlify.app/</loc>
-<lastmod>2026-12-03</lastmod>
+<loc>https://arslan9zaki.github.io/aibiztools/</loc>
+<lastmod>2026-12-04</lastmod>
 <priority>1.00</priority>
 </url>
 
 <url>
-<loc>https://aibiztools.netlify.app/resume-generator.html</loc>
-<lastmod>2026-12-03</lastmod>
+<loc>https://arslan9zaki.github.io/aibiztools/resume-generator.html</loc>
+<lastmod>2026-12-04</lastmod>
 <priority>0.90</priority>
 </url>
 
 <url>
-<loc>https://aibiztools.netlify.app/cover-letter.html</loc>
-<lastmod>2026-12-03</lastmod>
+<loc>https://arslan9zaki.github.io/aibiztools/cover-letter.html</loc>
+<lastmod>2026-12-04</lastmod>
 <priority>0.90</priority>
 </url>
 
 <url>
-<loc>https://aibiztools.netlify.app/pdf-editor.html</loc>
-<lastmod>2026-12-03</lastmod>
+<loc>https://arslan9zaki.github.io/aibiztools/pdf-editor.html</loc>
+<lastmod>2026-12-04</lastmod>
 <priority>0.90</priority>
+</url>
+
+<url>
+<loc>https://arslan9zaki.github.io/aibiztools/blog.html</loc>
+<lastmod>2026-12-04</lastmod>
+<priority>0.70</priority>
+</url>
+
+<url>
+<loc>https://arslan9zaki.github.io/aibiztools/about.html</loc>
+<lastmod>2026-12-04</lastmod>
+<priority>0.60</priority>
+</url>
+
+<url>
+<loc>https://arslan9zaki.github.io/aibiztools/contact.html</loc>
+<lastmod>2026-12-04</lastmod>
+<priority>0.60</priority>
+</url>
+
+<url>
+<loc>https://arslan9zaki.github.io/aibiztools/privacy.html</loc>
+<lastmod>2026-12-04</lastmod>
+<priority>0.40</priority>
+</url>
+
+<url>
+<loc>https://arslan9zaki.github.io/aibiztools/terms.html</loc>
+<lastmod>2026-12-04</lastmod>
+<priority>0.40</priority>
 </url>
 
 </urlset>
