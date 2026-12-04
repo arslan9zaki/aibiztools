@@ -1,71 +1,52 @@
-/* AI Biz Tools — Light Premium Theme Layer
-   Loaded after each page's own styles. Adds the approved light,
-   airy premium look: soft gradient backdrop, glass navigation,
-   polished cards and buttons, gentle motion. No layout changes. */
+/* AI Biz Tools — Premium Theme Layer v2 (dark-compatible)
+   The site's pages are designed dark (navy backgrounds, white text).
+   This layer ADDS polish without repainting page colours:
+   glass navigation, soft card depth, gradient buttons, gentle motion.
+   It never overrides body background or text colours. */
 
 :root{
   --tl-blue:#2563eb;
   --tl-blue-2:#3b82f6;
   --tl-violet:#8b5cf6;
-  --tl-ink:#0f172a;
-  --tl-card-border:rgba(37,99,235,.10);
-  --tl-shadow:0 10px 30px rgba(15,23,42,.08);
-  --tl-shadow-lg:0 22px 48px rgba(37,99,235,.16);
+  --tl-border:rgba(148,163,184,.20);
+  --tl-shadow:0 12px 32px rgba(0,0,0,.35);
+  --tl-shadow-lg:0 24px 52px rgba(2,6,23,.55);
   --tl-radius:20px;
-}
-
-/* Soft light gradient backdrop with pastel glows */
-body{
-  background:
-    radial-gradient(620px 420px at 12% -6%, rgba(59,130,246,.16), rgba(59,130,246,0) 62%),
-    radial-gradient(560px 420px at 88% 4%, rgba(139,92,246,.13), rgba(139,92,246,0) 60%),
-    radial-gradient(700px 520px at 50% 108%, rgba(59,130,246,.10), rgba(59,130,246,0) 62%),
-    linear-gradient(180deg,#f8fafc 0%,#eef4ff 52%,#f8fafc 100%) !important;
-  background-attachment:fixed;
 }
 
 /* Glass navigation (site headers that contain a nav, and the shared .main-header) */
 .main-header,
 header:has(> nav),
 header:has(nav){
-  background:rgba(255,255,255,.85) !important;
-  -webkit-backdrop-filter:blur(14px) saturate(1.5);
-  backdrop-filter:blur(14px) saturate(1.5);
-  border-bottom:1px solid var(--tl-card-border);
-  box-shadow:0 6px 24px rgba(15,23,42,.05);
+  background:rgba(15,23,42,.85) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  backdrop-filter:blur(14px) saturate(1.4);
+  border-bottom:1px solid var(--tl-border);
+  box-shadow:0 6px 24px rgba(0,0,0,.25);
 }
 .main-header.tl-scrolled,
 header.tl-scrolled{
-  box-shadow:0 12px 32px rgba(15,23,42,.10);
+  box-shadow:0 12px 32px rgba(0,0,0,.4);
 }
 .navbar a,
 .main-header a{
   transition:color .25s ease, background-color .25s ease, box-shadow .25s ease, transform .25s ease;
 }
 
-/* Homepage hero: pastel glow wash */
-.hero{
-  background:
-    radial-gradient(560px 380px at 18% 8%, rgba(59,130,246,.20), rgba(59,130,246,0) 62%),
-    radial-gradient(520px 380px at 84% 18%, rgba(139,92,246,.16), rgba(139,92,246,0) 60%),
-    linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0)) !important;
-}
+/* Hero badge: dark glass pill */
 .hero-badge{
-  background:rgba(255,255,255,.75) !important;
+  background:rgba(255,255,255,.07) !important;
   -webkit-backdrop-filter:blur(8px);
   backdrop-filter:blur(8px);
-  border:1px solid var(--tl-card-border) !important;
-  box-shadow:0 6px 18px rgba(37,99,235,.12);
+  border:1px solid rgba(255,255,255,.14) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.25);
 }
 
-/* Cards: white glass, soft shadow, lift on hover */
+/* Cards: keep each page's own colours; add depth, radius and hover lift */
 .tool-card,
 .blog-card,
 .feature-item{
-  background:rgba(255,255,255,.88) !important;
-  -webkit-backdrop-filter:blur(10px);
-  backdrop-filter:blur(10px);
-  border:1px solid var(--tl-card-border) !important;
+  border:1px solid var(--tl-border) !important;
   border-radius:var(--tl-radius) !important;
   box-shadow:var(--tl-shadow);
   transition:box-shadow .35s ease, border-color .35s ease;
@@ -75,7 +56,7 @@ header.tl-scrolled{
 .blog-card:hover,
 .feature-item:hover{
   box-shadow:var(--tl-shadow-lg);
-  border-color:rgba(37,99,235,.28) !important;
+  border-color:rgba(96,165,250,.45) !important;
 }
 
 /* Primary buttons: blue gradient + gentle lift */
@@ -85,7 +66,7 @@ header.tl-scrolled{
 .generate-btn{
   background:linear-gradient(135deg,var(--tl-blue) 0%,var(--tl-blue-2) 55%,var(--tl-violet) 130%) !important;
   border:none !important;
-  box-shadow:0 10px 24px rgba(37,99,235,.30);
+  box-shadow:0 10px 24px rgba(37,99,235,.35);
   transition:transform .25s ease, box-shadow .25s ease, filter .25s ease;
 }
 .hero-btn:not(.secondary-btn):hover,
@@ -93,14 +74,14 @@ header.tl-scrolled{
 .btn-primary:hover,
 .generate-btn:hover{
   transform:translateY(-2px);
-  box-shadow:0 16px 32px rgba(37,99,235,.38);
-  filter:brightness(1.05);
+  box-shadow:0 16px 32px rgba(37,99,235,.45);
+  filter:brightness(1.07);
 }
 .hero-btn.secondary-btn{
-  background:rgba(255,255,255,.8) !important;
+  background:rgba(255,255,255,.06) !important;
   -webkit-backdrop-filter:blur(8px);
   backdrop-filter:blur(8px);
-  border:1px solid var(--tl-card-border) !important;
+  border:1px solid rgba(255,255,255,.16) !important;
   transition:transform .25s ease, box-shadow .25s ease;
 }
 .hero-btn.secondary-btn:hover{
@@ -108,12 +89,12 @@ header.tl-scrolled{
   box-shadow:var(--tl-shadow);
 }
 
-/* Inputs feel softer everywhere (visual only) */
+/* Inputs: softer corners + clear focus ring (visual only) */
 input, select, textarea{
   border-radius:12px;
 }
 input:focus, select:focus, textarea:focus{
-  outline:2px solid rgba(59,130,246,.45);
+  outline:2px solid rgba(59,130,246,.55);
   outline-offset:1px;
 }
 
