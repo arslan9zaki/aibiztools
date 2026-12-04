@@ -81,7 +81,7 @@ async function callGemini(apiKey, prompt, systemPrompt, temperature) {
   let res;
   try {
     res = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
       {
         method:  "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -107,7 +107,7 @@ async function callGemini(apiKey, prompt, systemPrompt, temperature) {
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
   const fin  = data?.candidates?.[0]?.finishReason ?? "STOP";
   if (!text) return { ok: false, status: 422, error: "Gemini empty: " + fin };
-  return { ok: true, text, model: "gemini-2.0-flash", finishReason: fin };
+  return { ok: true, text, model: "gemini-3.6-flash", finishReason: fin };
 }
 
 async function callOpenRouter(apiKey, modelId, messages, temperature) {
