@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arslan9zaki.github.io/aibiztools/sitemap.xml
