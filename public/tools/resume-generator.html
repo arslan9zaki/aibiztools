@@ -389,6 +389,14 @@ textarea{resize:vertical;min-height:90px;}
 .btn-claude:hover{opacity:.88;transform:translateY(-1px);}
 .btn-claude:disabled{opacity:.5;cursor:not-allowed;transform:none;}
 
+.btn-ai{
+  flex:1; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border:none;
+  padding:12px 20px; border-radius:10px; font-size:14px; font-weight:700;
+  cursor:pointer; transition:.25s; font-family:'Poppins',sans-serif;
+}
+.btn-ai:hover{opacity:.9;transform:translateY(-1px);}
+.btn-ai:disabled{opacity:.55;cursor:not-allowed;transform:none;}
 .btn-chatgpt{
   background:linear-gradient(135deg,#10a37f,#0d8c6d);
   color:#fff;
@@ -689,6 +697,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         <button class="fmt-chip"        data-fmt="australia" onclick="selectFormat('australia')">🇦🇺 Australia</button>
         <button class="fmt-chip"        data-fmt="uk"        onclick="selectFormat('uk')">🇬🇧 United Kingdom</button>
         <button class="fmt-chip"        data-fmt="uae"       onclick="selectFormat('uae')">🇦🇪 UAE</button>
+        <button class="fmt-chip"        data-fmt="ats"       onclick="selectFormat('ats')">🤖 ATS</button>
       </div>
     </div>
 
@@ -723,25 +732,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <label>Portfolio / Website</label>
     <input type="text" id="portfolio" placeholder="yoursite.com" oninput="generateResume()">
 
-    <p class="form-section-title">Summary & Skills</p>
+    <p class="form-section-title">Skills & Languages</p>
 
-    <label>Professional Summary</label>
-    <textarea id="summary" rows="5" maxlength="600"
-      placeholder="Write 3–5 sentences about your career goals and key strengths…"
-      oninput="updateCounter();generateResume()"></textarea>
-    <div class="char-counter" id="summaryCounter">0 / 600</div>
-
-    <div class="ai-btn-row">
-      <button class="btn-claude" id="claudeBtn" onclick="generateWithClaude()" title="Generate summary using Claude AI">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
-        ✦ Write with Claude
-      </button>
-      <button class="btn-chatgpt" onclick="generateWithChatGPT()" title="Generate summary using ChatGPT (opens new tab)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.8956zm16.0993 3.8558L12.6 8.3829l2.02-1.1638a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.3927-.6813zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
-        ✦ Write with ChatGPT
-      </button>
-    </div>
-    <p id="aiHint" style="font-size:12px;color:#64748b;margin-bottom:8px;">AI will use your name, title, skills &amp; experience to generate a tailored summary.</p>
 
     <label>Skills <small style="font-weight:400;text-transform:none;color:#64748b;">(comma separated)</small></label>
     <input type="text" id="skills" placeholder="JavaScript, React, Node.js, Figma" oninput="generateResume()">
@@ -807,6 +799,19 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <p class="form-section-title">Certifications <small style="font-weight:400;font-size:12px;color:#64748b;">(optional)</small></p>
     <div id="certContainer"></div>
     <button class="btn" onclick="addCert()">+ Add Certification</button>
+
+    <p class="form-section-title">Professional Summary</p>
+
+    <label>Professional Summary</label>
+    <textarea id="summary" rows="5" maxlength="600"
+      placeholder="Write 3–5 sentences about your career goals and key strengths — or let AI write it from the details you filled above…"
+      oninput="updateCounter();generateResume()"></textarea>
+    <div class="char-counter" id="summaryCounter">0 / 600</div>
+
+    <div class="ai-btn-row">
+      <button class="btn-ai" id="aiSummaryBtn" onclick="generateSummaryAI()" title="Generate your summary instantly with AI">✦ Write with AI</button>
+    </div>
+    <p id="aiHint" style="font-size:12px;color:#64748b;margin-bottom:8px;">AI will use your name, title, skills &amp; experience to write a tailored summary — instantly, right here. No new tab, no copy-paste.</p>
 
     <!-- Action buttons -->
     <div class="action-row">
@@ -924,6 +929,7 @@ function updateFormatFields(){
     australia: ["fieldHobbies","fieldRefs"],
     uk:        ["fieldHobbies","fieldRefs"],
     uae:       ["fieldDOB","fieldGender","fieldNationality","fieldMarital","fieldVisa"],
+    ats:       [],
   };
   const show = showMap[fmt] || [];
   allFields.forEach(id => document.getElementById(id).style.display = "none");
@@ -1140,6 +1146,7 @@ function generateResume(){
     australia: renderAustralia,
     uk:        renderUK,
     uae:       renderUAE,
+    ats:       renderATS,
   };
   document.getElementById("resumePreview").innerHTML =
     (renderers[selectedFormat] || renderStandard)(d);
@@ -1251,6 +1258,33 @@ function renderStandard(d){
    🇨🇦 CANADA — clean, no photo, red accent,
    Core Competencies grid
 ───────────────────────────────────────── */
+/* ─────────────────────────────────────────
+   🤖 ATS — applicant-tracking-system safe:
+   single column, no photo, no chips, plain
+   text contact line, standard headings
+───────────────────────────────────────── */
+function renderATS(d){
+  const A = "#111827";
+  const contact = [d.email, d.phone, d.location, d.linkedin, d.portfolio].filter(Boolean).map(esc).join(" | ");
+  const expHTML  = buildExpSection(d, A);
+  const eduHTML  = buildEduSection(d, A);
+  const certHTML = buildCertSection(d, A);
+
+  return `<div class="resume" style="font-family:Arial,Helvetica,sans-serif;color:#111827;">
+    <div style="border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:6px;">
+      <h1 style="font-size:26px;margin:0;">${esc(d.name)||"Your Name"}</h1>
+      ${d.title?`<div style="font-size:15px;margin-top:2px;">${esc(d.title)}</div>`:""}
+      ${contact?`<div style="font-size:12.5px;margin-top:6px;color:#374151;">${contact}</div>`:""}
+    </div>
+    ${d.summary?`${sectionHead("Professional Summary",A)}<p style="font-size:14px;line-height:1.7;color:#1f2937;">${safe(d.summary)}</p></div>`:""}
+    ${d.skills.length?`${sectionHead("Skills",A)}<p style="font-size:14px;line-height:1.7;color:#1f2937;">${d.skills.map(esc).join(", ")}</p></div>`:""}
+    ${expHTML?`${sectionHead("Experience",A)}${expHTML}</div>`:""}
+    ${eduHTML?`${sectionHead("Education",A)}${eduHTML}</div>`:""}
+    ${certHTML?`${sectionHead("Certifications",A)}${certHTML}</div>`:""}
+    ${d.languages.length?`${sectionHead("Languages",A)}<p style="font-size:14px;line-height:1.7;color:#1f2937;">${d.languages.map(esc).join(", ")}</p></div>`:""}
+  </div>`;
+}
+
 function renderCanada(d){
   const A = "#cc0000";
   const expHTML  = buildExpSection(d, A);
@@ -1704,16 +1738,15 @@ Person details:
 Write in third-person implied (no "I"), professional tone, suitable for a top resume.`;
 }
 
-async function generateWithClaude(){
-  const btn = document.getElementById("claudeBtn");
+async function generateSummaryAI(){
+  const btn = document.getElementById("aiSummaryBtn");
   btn.disabled = true;
-  btn.innerHTML = `<span class="ai-spinner"></span> Generating…`;
+  btn.innerHTML = `<span class="ai-spinner"></span> Writing your summary…`;
   try{
     const response = await fetch(WORKER_URL, {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({
-        model:"gemini-2.0-flash",
         prompt: buildPrompt(),
         systemPrompt:"You are an expert resume writer. Write professional, tailored resume summaries. Return only the summary text with no preamble, headers or commentary."
       })
@@ -1730,15 +1763,8 @@ async function generateWithClaude(){
     showToast("❌ Error: "+e.message, true);
   } finally {
     btn.disabled = false;
-    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg> ✦ Write with AI`;
+    btn.innerHTML = "✦ Write with AI";
   }
-}
-
-function generateWithChatGPT(){
-  const prompt  = buildPrompt();
-  const encoded = encodeURIComponent(prompt);
-  window.open(`https://chatgpt.com/?q=${encoded}`, "_blank");
-  showToast("✦ ChatGPT opened — copy the result back here.");
 }
 
 /* ════════════════════════════════════════
