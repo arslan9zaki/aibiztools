@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit PDF — Add Text, Images, Drawings & Shapes Free | AI Biz Tools</title>
+<meta name="description" content="Edit your PDF visually in your browser: add text, images, freehand drawings, rectangles, ellipses and lines onto any page, then download. Free, no signup.">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+html { scroll-behavior:smooth; }
+body { background:#0f172a; color:white; min-height:100vh; display:flex; flex-direction:column; }
+
+header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 8%; background:rgba(15,23,42,0.95); backdrop-filter:blur(12px);
+    position:sticky; top:0; z-index:100; border-bottom:1px solid rgba(59,130,246,0.15);
+}
+.logo { font-size:24px; font-weight:800; color:#3b82f6; text-decoration:none; letter-spacing:-0.5px; }
+.logo span { color:white; }
+.back-btn {
+    text-decoration:none; background:transparent; border:1px solid rgba(59,130,246,0.4);
+    color:#93c5fd; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; transition:0.3s;
+}
+.back-btn:hover { background:rgba(59,130,246,0.1); border-color:#3b82f6; }
+
+.page-hero {
+    text-align:center; padding:64px 20px 40px;
+    background:linear-gradient(135deg,#0f172a,#1e293b); position:relative; overflow:hidden;
+}
+.badge {
+    display:inline-flex; align-items:center; gap:8px; background:rgba(59,130,246,0.12);
+    border:1px solid rgba(59,130,246,0.25); color:#93c5fd; font-size:12px; font-weight:600;
+    padding:7px 16px; border-radius:50px; margin-bottom:22px; letter-spacing:0.3px;
+}
+.page-hero h1 { font-size:clamp(32px,5vw,54px); font-weight:800; line-height:1.15; margin-bottom:16px; letter-spacing:-1px; }
+.page-hero h1 span { color:#3b82f6; }
+.page-hero p { color:#94a3b8; font-size:17px; max-width:640px; margin:0 auto; }
+
+.editor-wrap { max-width:900px; width:92%; margin:0 auto; padding:36px 0 70px; flex:1; }
+
+.drop-zone {
+    border:2px dashed rgba(59,130,246,0.45); border-radius:16px; padding:44px 20px;
+    text-align:center; cursor:pointer; transition:0.3s; background:rgba(59,130,246,0.05);
+}
+.drop-zone:hover, .drop-zone.drag { background:rgba(59,130,246,0.12); border-color:#3b82f6; }
+.drop-zone .big { font-size:44px; margin-bottom:10px; }
+.drop-zone h3 { font-size:20px; margin-bottom:6px; }
+.drop-zone p { color:#94a3b8; font-size:14px; }
+
+.toolbar { display:none; flex-wrap:wrap; gap:12px; align-items:center; margin:26px 0 14px; }
+.toolbar .info { color:#94a3b8; font-size:14px; margin-right:auto; }
+.btn {
+    border:none; cursor:pointer; font-weight:600; font-size:14px; border-radius:8px;
+    padding:11px 22px; transition:0.3s; font-family:'Poppins',sans-serif;
+}
+.btn-primary { background:#3b82f6; color:white; }
+.btn-primary:hover { background:#2563eb; }
+.btn-primary:disabled { background:#334155; cursor:not-allowed; }
+.btn-ghost { background:transparent; border:1px solid rgba(59,130,246,0.4); color:#93c5fd; }
+.btn-ghost:hover { background:rgba(59,130,246,0.1); }
+
+.page-list { display:flex; flex-direction:column; gap:10px; }
+.page-row {
+    display:flex; align-items:center; gap:14px; background:#1e293b;
+    border:1px solid rgba(59,130,246,0.15); border-radius:12px; padding:12px 16px;
+}
+.page-num {
+    background:#3b82f6; color:white; font-weight:700; font-size:13px;
+    min-width:40px; height:40px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+}
+.page-meta { flex:1; min-width:0; }
+.page-meta .fname { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.page-meta .fsub { font-size:12px; color:#94a3b8; }
+.row-btns { display:flex; gap:6px; }
+.icon-btn {
+    background:#0f172a; color:#cbd5e1; border:1px solid rgba(148,163,184,0.25);
+    width:36px; height:36px; border-radius:8px; cursor:pointer; font-size:15px; transition:0.2s;
+}
+.icon-btn:hover { border-color:#3b82f6; color:white; }
+.icon-btn.danger:hover { border-color:#ef4444; color:#fca5a5; }
+
+.status { text-align:center; color:#94a3b8; font-size:14px; margin-top:18px; min-height:20px; }
+.status.error { color:#fca5a5; }
+.privacy-note {
+    margin-top:34px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.25);
+    color:#86efac; border-radius:12px; padding:14px 18px; font-size:13.5px; text-align:center;
+}
+footer { text-align:center; padding:26px 16px; color:#64748b; font-size:13px; border-top:1px solid rgba(59,130,246,0.12); }
+</style>
+<!-- ═══ AI Biz Tools — 3D Design Overhaul (injected) ═══ -->
+<style>
+/* ── Animated aurora backdrop ── */
+body { background:#070d1d !important; }
+body::before {
+    content:''; position:fixed; inset:-20%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 15% 20%, rgba(59,130,246,0.20), transparent 60%),
+      radial-gradient(700px 500px at 85% 15%, rgba(139,92,246,0.16), transparent 60%),
+      radial-gradient(800px 600px at 50% 90%, rgba(14,165,233,0.12), transparent 60%);
+    animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+body > * { position:relative; z-index:1; }
+
+/* ── Glass + depth on cards & panels ── */
+.tool-card, .form-box, .preview-box, .newsletter-box, .page-row, .referee-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)) !important;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(96,165,250,0.28) !important;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.09) !important;
+    transform-style: preserve-3d;
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+}
+.tool-card:hover, .page-row:hover, .referee-card:hover {
+    border-color: rgba(96,165,250,0.65) !important;
+    box-shadow: 0 34px 64px rgba(0,0,0,0.55), 0 0 32px rgba(59,130,246,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+}
+
+/* Glare sweep following the cursor (JS sets --mx/--my) */
+.tool-card { position:relative; overflow:hidden; }
+.tool-card::after {
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+    background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.14), transparent 45%);
+}
+.tool-card:hover::after { opacity:1; }
+
+/* Floating 3D icons */
+.tool-icon-wrap {
+    transform: translateZ(35px);
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,0.45));
+    animation: iconFloat 5s ease-in-out infinite;
+}
+@keyframes iconFloat { 0%,100% { transform: translateZ(35px) translateY(0); } 50% { transform: translateZ(35px) translateY(-7px); } }
+
+/* ── Premium gradient buttons with depth ── */
+.hero-btn, .nav-btn, .tool-btn, .generate-btn, .btn-primary, .action-btn {
+    background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
+    box-shadow: 0 12px 26px rgba(59,130,246,0.40), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+    transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+.hero-btn:hover, .nav-btn:hover, .tool-btn:hover, .generate-btn:hover, .btn-primary:hover, .action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(124,58,237,0.45), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+    filter: brightness(1.08);
+}
+.hero-btn:active, .nav-btn:active, .tool-btn:active, .generate-btn:active, .btn-primary:active, .action-btn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* ── Headline glow ── */
+.page-hero h1 span, .hero-content h1 span, .hero h1 span {
+    filter: drop-shadow(0 0 22px rgba(59,130,246,0.45));
+}
+
+/* ── Inputs: soft depth + focus glow ── */
+input, textarea, select { transition: box-shadow .25s ease, border-color .25s ease; }
+input:focus, textarea:focus, select:focus {
+    border-color:#3b82f6 !important; outline:none;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.28), 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* ── Scroll reveal (only when JS enables it) ── */
+html.js-anim .tool-card { opacity:0; transform: translateY(26px); }
+html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1.2); }
+
+/* ── PDF editor drop zone: alive ── */
+.drop-zone { transition: all .3s ease; box-shadow: inset 0 0 40px rgba(59,130,246,0.06); }
+.drop-zone:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(0,0,0,0.4), inset 0 0 50px rgba(59,130,246,0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+    body::before, .tool-icon-wrap { animation: none !important; }
+}
+
+/* ===== PDF Editor v2 ===== */
+.mode-note { color:#94a3b8; font-size:13px; text-align:center; margin-top:12px; }
+.actions {
+    display:none; flex-direction:column; gap:14px; background:#1e293b;
+    border:1px solid rgba(59,130,246,0.18); border-radius:14px; padding:18px; margin:18px 0 6px;
+}
+.actions.visible { display:flex; }
+.act-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.act-row .lbl { color:#94a3b8; font-size:13px; font-weight:600; margin-right:2px; min-width:86px; }
+.btn-sm { padding:9px 16px; font-size:13px; }
+.btn.active { background:#3b82f6; color:#fff; border-color:#3b82f6; }
+.act-input, .act-select {
+    background:#0f172a; border:1px solid rgba(59,130,246,0.35); color:#e2e8f0;
+    border-radius:8px; padding:9px 12px; font-size:13px; font-family:'Poppins',sans-serif;
+}
+.act-input { min-width:170px; }
+.act-input:focus, .act-select:focus { outline:none; border-color:#3b82f6; }
+.progress-wrap { display:none; height:8px; background:#0f172a; border-radius:99px; overflow:hidden; margin-top:4px; }
+.progress-wrap.visible { display:block; }
+.progress-bar { height:100%; width:0%; background:#3b82f6; border-radius:99px; transition:width .25s; }
+
+.page-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:14px; margin-top:18px; }
+.page-card {
+    background:#1e293b; border:2px solid rgba(59,130,246,0.15); border-radius:12px;
+    padding:10px; cursor:pointer; position:relative; transition:border-color .2s, transform .2s;
+}
+.page-card:hover { border-color:rgba(59,130,246,0.5); }
+.page-card.selected { border-color:#3b82f6; background:#243349; }
+.page-card.dragging { opacity:.4; }
+.page-card.drop-target { border-color:#22c55e; }
+.page-card .thumb {
+    width:100%; aspect-ratio:1/1.3; object-fit:contain; background:#fff; border-radius:6px; display:block;
+}
+.page-card .thumb-rot { transition:transform .25s; }
+.page-card .p-label { font-size:11px; color:#94a3b8; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.page-card .p-num { position:absolute; top:6px; left:6px; background:rgba(15,23,42,.85); color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; }
+.page-card .p-check { position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:rgba(15,23,42,.85); color:#22c55e; font-size:13px; font-weight:800; display:none; align-items:center; justify-content:center; }
+.page-card.selected .p-check { display:flex; }
+.page-card .p-btns { display:flex; gap:6px; margin-top:8px; }
+.page-card .p-btns button {
+    flex:1; background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.3); color:#93c5fd;
+    border-radius:6px; padding:5px 0; font-size:13px; cursor:pointer; transition:.2s;
+}
+.page-card .p-btns button:hover { background:rgba(59,130,246,.25); }
+.page-card .p-btns button.danger { color:#fca5a5; border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.08); }
+.page-card .p-btns button.danger:hover { background:rgba(239,68,68,.2); }
+.file-chip { display:inline-flex; align-items:center; gap:8px; background:#1e293b; border:1px solid rgba(59,130,246,.2); color:#cbd5e1; border-radius:99px; padding:6px 14px; font-size:12px; margin:0 6px 8px 0; }
+.file-chip b { color:#fff; }
+#fileChips { margin-top:16px; }
+@media (max-width:560px){ .page-grid{ grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); } .act-row .lbl{ min-width:100%; } }
+
+/* ===== Site header (complete) ===== */
+/* ================= NAVBAR ================= */
+
+.main-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 8%;
+    background:rgba(15,23,42,0.95);
+    backdrop-filter:blur(12px);
+    position:sticky;
+    top:0;
+    z-index:1000;
+    border-bottom:1px solid rgba(59,130,246,0.15);
+}
+
+.logo{
+    font-size:26px;
+    font-weight:800;
+    color:#3b82f6;
+    letter-spacing:-0.5px;
+    text-decoration:none;
+}
+
+.logo span{
+    color:white;
+}
+
+.navbar{
+    display:flex;
+    gap:30px;
+    align-items:center;
+}
+
+.navbar a{
+    color:#cbd5e1;
+    text-decoration:none;
+    transition:0.3s;
+    font-size:15px;
+    font-weight:500;
+}
+
+.navbar a:hover{
+    color:#3b82f6;
+}
+
+.nav-btn{
+    background:#3b82f6;
+    color:white !important;
+    padding:11px 22px;
+    border-radius:8px;
+    font-weight:600 !important;
+    font-size:14px !important;
+    white-space:nowrap;
+}
+
+.nav-btn:hover{
+    background:#2563eb !important;
+    transform:translateY(-1px);
+}
+
+/* ===== HAMBURGER ===== */
+
+.hamburger{
+    display:none;
+    flex-direction:column;
+    gap:5px;
+    cursor:pointer;
+    padding:4px;
+    background:none;
+    border:none;
+}
+
+.hamburger span{
+    display:block;
+    width:25px;
+    height:2px;
+    background:white;
+    border-radius:2px;
+    transition:0.3s;
+}
+
+.hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2){ opacity:0; }
+.hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+.mobile-menu{
+    display:none;
+    flex-direction:column;
+    gap:0;
+    background:#1e293b;
+    border-top:1px solid rgba(59,130,246,0.2);
+    padding:10px 0;
+}
+
+.mobile-menu.open{
+    display:flex;
+}
+
+.mobile-menu a{
+    color:#cbd5e1;
+    text-decoration:none;
+    padding:14px 8%;
+    font-size:15px;
+    font-weight:500;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    transition:0.2s;
+}
+
+.mobile-menu a:hover{
+    background:rgba(59,130,246,0.1);
+    color:#3b82f6;
+}
+
+.mobile-menu .nav-btn{
+    margin:12px 8%;
+    text-align:center;
+    border-radius:8px;
+    padding:13px;
+    border-bottom:none;
+}
+@media(max-width:768px){
+
+    .navbar{ display:none; }
+    .hamburger{ display:flex; }
+
+    .hero-content h1{ font-size:36px; }
+    .hero-content p{ font-size:16px; }
+    .hero-stats{ gap:28px; }
+    .stat-item .num{ font-size:22px; }
+
+    .section-header h2{ font-size:28px; }
+    .newsletter-box{ padding:40px 24px; }
+    .newsletter-box h2{ font-size:26px; }
+
+    .footer-top{ grid-template-columns:1fr; gap:32px; }
+    .footer-bottom{ flex-direction:column; text-align:center; }
+
+    .ai-tools-section{ padding:70px 5%; }
+    .features-section{ padding:70px 5%; }
+}
+
+.page-title-bar{padding:30px 8% 4px;text-align:center}
+.page-title-bar h1{font-size:clamp(24px,4vw,36px);font-weight:800;margin:0}
+.page-title-bar h1 span{color:#3b82f6}
+.pdf-subbar{padding:10px 8%;background:#1e293b;border-bottom:1px solid rgba(59,130,246,.15)}
+.pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
+
+
+/* ===== Edit PDF editor ===== */
+.ed-toolbar{flex-direction:column;align-items:stretch;gap:10px}
+.ed-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ed-tool.active{background:#2563eb !important;color:#fff !important}
+.ed-row label{display:flex;align-items:center;gap:6px;font-size:13px;color:#cbd5e1}
+.ed-row input[type="range"]{width:110px}
+.ed-row input[type="color"]{width:38px;height:28px;border:none;background:none;padding:0;cursor:pointer}
+#edText{flex:1;min-width:170px}
+#edStage{display:flex;flex-direction:column;align-items:center;gap:8px;margin:24px 0}
+.ed-pagewrap{display:flex;flex-direction:column;align-items:center;margin-bottom:18px}
+.ed-sheet{position:relative;box-shadow:0 12px 34px rgba(0,0,0,.45);border-radius:4px;overflow:hidden;background:#fff;line-height:0}
+.ed-sheet canvas{width:100%;display:block}
+.ed-overlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ed-overlay text{cursor:move;user-select:none;-webkit-user-select:none}
+.ed-selbox{fill:rgba(59,130,246,.07);stroke:#3b82f6;stroke-width:1.5;stroke-dasharray:5 4;pointer-events:none}
+.ed-pagenum{color:#94a3b8;font-size:13px;margin-top:8px}
+
+</style>
+
+<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-edit.html"><meta property="og:type" content="website"><meta property="og:title" content="Edit PDF — Add Text, Images, Drawings & Shapes Free | AI Biz Tools"><meta property="og:description" content="Edit your PDF visually in your browser: add text, images, freehand drawings, rectangles, ellipses and lines onto any page, then download. Free, no signup."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-edit.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Edit PDF — Add Text, Images, Drawings & Shapes Free | AI Biz Tools"><meta name="twitter:description" content="Edit your PDF visually in your browser: add text, images, freehand drawings, rectangles, ellipses and lines onto any page, then download. Free, no signup."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Edit PDF", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Edit your PDF visually in your browser: add text, images, freehand drawings, rectangles, ellipses and lines onto any page, then download. Free, no signup."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script></head>
+<body>
+
+<header class="main-header">
+
+    <a href="index.html" class="logo">AI <span>Biz</span> Tools</a>
+
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="blog.html">Blog</a>
+        <a href="contact.html">Contact</a>
+        <a href="resume-generator.html" class="nav-btn">🚀 Try Free Tools</a>
+    </nav>
+
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+</header>
+
+<!-- MOBILE MENU -->
+<nav class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="blog.html">Blog</a>
+    <a href="contact.html">Contact</a>
+    <a href="resume-generator.html" class="nav-btn">🚀 Try Free Tools</a>
+</nav>
+<div class="pdf-subbar"><a href="pdf-editor.html">← All PDF Tools</a></div>
+
+<section class="page-hero">
+    <div class="badge">✏️ FREE PDF EDITOR — NO SIGNUP</div>
+    <h1>Edit Your <span>PDF</span></h1>
+    <p>Add text, images, drawings and shapes directly onto your PDF pages — pick a tool, click on the page, then download your edited PDF. Everything happens in your browser; your file never leaves your device.</p>
+</section>
+
+<main class="editor-wrap">
+
+    <div class="drop-zone" id="dropZone">
+        <div class="big">📄</div>
+        <h3>Drop your PDF here to start editing</h3>
+        <p>or click to browse — edit it visually, right on the page</p>
+        <input type="file" id="fileInput" accept="application/pdf" hidden>
+    </div>
+
+    <div class="toolbar ed-toolbar" id="edToolbar" style="display:none">
+        <div class="ed-row">
+            <button class="btn btn-ghost btn-sm ed-tool active" data-tool="select">🖱 Select</button>
+            <button class="btn btn-ghost btn-sm ed-tool" data-tool="text">🔤 Add Text</button>
+            <button class="btn btn-ghost btn-sm" id="edImageBtn">🖼 Add Image</button>
+            <button class="btn btn-ghost btn-sm ed-tool" data-tool="draw">✏️ Draw</button>
+            <button class="btn btn-ghost btn-sm ed-tool" data-tool="rect">⬜ Rectangle</button>
+            <button class="btn btn-ghost btn-sm ed-tool" data-tool="ellipse">⭕ Ellipse</button>
+            <button class="btn btn-ghost btn-sm ed-tool" data-tool="line">／ Line</button>
+        </div>
+        <div class="ed-row">
+            <label>Colour <input type="color" id="edColor" value="#111827"></label>
+            <label>Size <input type="range" id="edSize" min="6" max="80" value="28"></label>
+            <label><input type="checkbox" id="edBold"> Bold</label>
+            <label><input type="checkbox" id="edFill"> Fill shapes</label>
+            <input class="act-input" id="edText" type="text" placeholder="Selected text — type to edit it" maxlength="120">
+            <button class="btn btn-ghost btn-sm" id="edDelete">🗑 Delete selected</button>
+        </div>
+    </div>
+
+    <div id="edStage"></div>
+
+    <div class="actions" id="edActions" style="display:none">
+        <div class="act-row">
+            <span class="lbl">Finish</span>
+            <button class="btn btn-primary" id="edDownload">⬇ Download Edited PDF</button>
+            <button class="btn btn-ghost" id="edReset">↺ Start over</button>
+        </div>
+    </div>
+
+    <div class="status" id="edStatus"></div>
+    <p class="privacy-note">🔒 Private by design — your PDF is edited entirely in your browser and is never uploaded anywhere.</p>
+    <input type="file" id="edImageInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+</main>
+
+<footer>© 2026 AI Biz Tools — Free tools for your career.</footer>
+
+<script>
+(function () {
+    'use strict';
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    var $ = function (s) { return document.querySelector(s); };
+    var dropZone = $('#dropZone'), fileInput = $('#fileInput'), stage = $('#edStage'),
+        toolbar = $('#edToolbar'), actions = $('#edActions'), statusEl = $('#edStatus'),
+        colorIn = $('#edColor'), sizeIn = $('#edSize'), boldIn = $('#edBold'),
+        fillIn = $('#edFill'), textIn = $('#edText');
+
+    // ---------- libraries (cdnjs first, unpkg fallback) ----------
+    var libsPromise = null;
+    function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+    function ensureLibs() {
+        if (window.PDFLib && window.pdfjsLib) return Promise.resolve();
+        if (libsPromise) return libsPromise;
+        libsPromise = (async function () {
+            if (!window.PDFLib) { try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'); } catch (e) { await loadScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'); } }
+            if (!window.pdfjsLib) { try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'); } catch (e) { await loadScript('https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'); } }
+            if (window.pdfjsLib) { try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {} }
+            if (!window.PDFLib || !window.pdfjsLib) throw new Error('Could not load the PDF engine. Check your connection and try again.');
+        })();
+        return libsPromise;
+    }
+
+    function setStatus(msg, kind) { statusEl.textContent = msg || ''; statusEl.className = 'status' + (kind ? ' ' + kind : ''); }
+    function el(name, attrs) { var n = document.createElementNS(SVGNS, name); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
+    function hexRgb(hex) { var n = parseInt(hex.slice(1), 16); return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 }; }
+
+    // ---------- state ----------
+    var pdfDoc = null, rawBytes = null, fileName = 'document.pdf';
+    var pages = [];           // {w, h, svg, selBox}
+    var tool = 'select', selected = null, activePage = 0, drag = null;
+
+    function strokeWidth() { return Math.max(0.75, (+sizeIn.value) / 10); }
+
+    // ---------- file loading ----------
+    dropZone.addEventListener('click', function () { fileInput.click(); });
+    dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('drag'); });
+    dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('drag'); });
+    dropZone.addEventListener('drop', function (e) { e.preventDefault(); dropZone.classList.remove('drag'); if (e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', function () { if (fileInput.files[0]) loadFile(fileInput.files[0]); fileInput.value = ''; });
+
+    async function loadFile(file) {
+        if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { setStatus('Please choose a PDF file.', 'error'); return; }
+        setStatus('Loading your PDF…');
+        try {
+            await ensureLibs();
+            rawBytes = await file.arrayBuffer();
+            fileName = file.name || 'document.pdf';
+            pdfDoc = await pdfjsLib.getDocument({ data: rawBytes.slice(0) }).promise;
+            await renderAll();
+            dropZone.style.display = 'none';
+            toolbar.style.display = 'flex';
+            actions.style.display = 'block';
+            setStatus('Your PDF is open. Pick a tool above, then click on a page to add text, drawings or shapes. Drag anything to move it.', 'info');
+        } catch (e) {
+            setStatus('Sorry — that PDF could not be opened. ' + (e && e.message ? e.message : ''), 'error');
+        }
+    }
+
+    async function renderAll() {
+        stage.innerHTML = ''; pages = []; selected = null;
+        for (var i = 1; i <= pdfDoc.numPages; i++) {
+            var page = await pdfDoc.getPage(i);
+            var vp1 = page.getViewport({ scale: 1 });
+            var w = vp1.width, h = vp1.height;
+            var displayW = Math.min(860, Math.max(300, w * 1.3));
+            var vp = page.getViewport({ scale: (displayW / w) * 2 });
+            var wrap = document.createElement('div'); wrap.className = 'ed-pagewrap';
+            var sheet = document.createElement('div'); sheet.className = 'ed-sheet'; sheet.style.width = displayW + 'px';
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            var svg = el('svg', { 'class': 'ed-overlay', viewBox: '0 0 ' + w + ' ' + h, preserveAspectRatio: 'none' });
+            svg.dataset.page = String(i - 1);
+            var selBox = el('rect', { 'class': 'ed-selbox', style: 'display:none' });
+            svg.appendChild(selBox);
+            sheet.appendChild(canvas); sheet.appendChild(svg);
+            var num = document.createElement('div'); num.className = 'ed-pagenum'; num.textContent = 'Page ' + i + ' of ' + pdfDoc.numPages;
+            wrap.appendChild(sheet); wrap.appendChild(num);
+            stage.appendChild(wrap);
+            pages.push({ w: w, h: h, svg: svg, selBox: selBox });
+            attachHandlers(svg, i - 1);
+        }
+    }
+
+    // ---------- coordinates ----------
+    function toPoints(evt, svg) {
+        var r = svg.getBoundingClientRect();
+        var p = pages[+svg.dataset.page];
+        return { x: (evt.clientX - r.left) / r.width * p.w, y: (evt.clientY - r.top) / r.height * p.h };
+    }
+
+    // ---------- selection ----------
+    function select(elm, svg) {
+        selected = elm || null;
+        pages.forEach(function (p) { p.selBox.style.display = 'none'; });
+        if (!selected) { textIn.value = ''; return; }
+        var host = svg || selected.ownerSVGElement;
+        var rec = pages[+host.dataset.page];
+        try {
+            var bb = selected.getBBox();
+            var tx = parseFloat(selected.dataset.tx || 0), ty = parseFloat(selected.dataset.ty || 0);
+            rec.selBox.setAttribute('x', bb.x + tx - 4); rec.selBox.setAttribute('y', bb.y + ty - 4);
+            rec.selBox.setAttribute('width', bb.width + 8); rec.selBox.setAttribute('height', bb.height + 8);
+            rec.selBox.style.display = 'block';
+        } catch (e) {}
+        if (selected.dataset.type === 'text') {
+            textIn.value = selected.textContent;
+            sizeIn.value = selected.getAttribute('font-size') || 28;
+            boldIn.checked = (selected.getAttribute('font-weight') === '700');
+            colorIn.value = selected.getAttribute('fill') || '#111827';
+        }
+    }
+
+    // ---------- element factories ----------
+    function baseAttrs(type) { return { 'data-type': type }; }
+    function addText(svg, pt) {
+        var t = el('text', baseAttrs('text'));
+        t.setAttribute('x', pt.x); t.setAttribute('y', pt.y);
+        t.setAttribute('font-size', sizeIn.value);
+        t.setAttribute('fill', colorIn.value);
+        t.setAttribute('font-family', 'Helvetica, Arial, sans-serif');
+        t.setAttribute('font-weight', boldIn.checked ? '700' : '400');
+        t.textContent = 'Your text';
+        svg.insertBefore(t, svg.querySelector('.ed-selbox'));
+        select(t, svg);
+        textIn.focus(); textIn.select();
+        setTool('select');
+    }
+    function addShape(svg, kind, pt) {
+        var a = baseAttrs(kind);
+        a.stroke = colorIn.value; a['stroke-width'] = strokeWidth(); a['stroke-linecap'] = 'round';
+        if (kind === 'rect' || kind === 'ellipse') { a.fill = fillIn.checked ? colorIn.value : 'none'; a['fill-opacity'] = '0.18'; }
+        var s = el(kind === 'line' ? 'line' : kind, a);
+        if (kind === 'rect') { s.setAttribute('x', pt.x); s.setAttribute('y', pt.y); s.setAttribute('width', 1); s.setAttribute('height', 1); }
+        if (kind === 'ellipse') { s.setAttribute('cx', pt.x); s.setAttribute('cy', pt.y); s.setAttribute('rx', 1); s.setAttribute('ry', 1); }
+        if (kind === 'line') { s.setAttribute('x1', pt.x); s.setAttribute('y1', pt.y); s.setAttribute('x2', pt.x); s.setAttribute('y2', pt.y); }
+        svg.insertBefore(s, svg.querySelector('.ed-selbox'));
+        return s;
+    }
+
+    // ---------- pointer handling ----------
+    function attachHandlers(svg, idx) {
+        svg.addEventListener('pointerdown', function (e) {
+            activePage = idx;
+            var pt = toPoints(e, svg);
+            var target = e.target;
+            var isEl = target && target.dataset && target.dataset.type;
+            if (tool === 'text') { if (!isEl) addText(svg, pt); return; }
+            if (tool === 'draw') {
+                var p = el('path', baseAttrs('path'));
+                p.setAttribute('d', 'M ' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1));
+                p.setAttribute('stroke', colorIn.value); p.setAttribute('stroke-width', strokeWidth());
+                p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+                p.dataset.tx = '0'; p.dataset.ty = '0';
+                svg.insertBefore(p, svg.querySelector('.ed-selbox'));
+                drag = { mode: 'draw', el: p, last: pt };
+                svg.setPointerCapture(e.pointerId);
+                select(p, svg);
+                return;
+            }
+            if (tool === 'rect' || tool === 'ellipse' || tool === 'line') {
+                var s = addShape(svg, tool, pt);
+                drag = { mode: 'shape', el: s, start: pt };
+                svg.setPointerCapture(e.pointerId);
+                select(s, svg);
+                return;
+            }
+            // select tool
+            if (isEl) {
+                select(target, svg);
+                var o = { x: parseFloat(target.getAttribute('x') || target.getAttribute('cx') || target.getAttribute('x1') || 0),
+                          y: parseFloat(target.getAttribute('y') || target.getAttribute('cy') || target.getAttribute('y1') || 0) };
+                drag = { mode: 'move', el: target, start: pt, orig: snapshot(target) };
+                svg.setPointerCapture(e.pointerId);
+            } else { select(null); }
+        });
+        svg.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            var pt = toPoints(e, svg);
+            if (drag.mode === 'draw') {
+                var dx = pt.x - drag.last.x, dy = pt.y - drag.last.y;
+                if (dx * dx + dy * dy > 2.1) { drag.el.setAttribute('d', drag.el.getAttribute('d') + ' L ' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)); drag.last = pt; }
+            } else if (drag.mode === 'shape') {
+                var s = drag.el, a = drag.start;
+                var x = Math.min(a.x, pt.x), y = Math.min(a.y, pt.y), w = Math.abs(pt.x - a.x), h = Math.abs(pt.y - a.y);
+                if (s.dataset.type === 'rect') { s.setAttribute('x', x); s.setAttribute('y', y); s.setAttribute('width', w); s.setAttribute('height', h); }
+                else if (s.dataset.type === 'ellipse') { s.setAttribute('cx', (a.x + pt.x) / 2); s.setAttribute('cy', (a.y + pt.y) / 2); s.setAttribute('rx', w / 2); s.setAttribute('ry', h / 2); }
+                else { s.setAttribute('x2', pt.x); s.setAttribute('y2', pt.y); }
+                select(s, svg);
+            } else if (drag.mode === 'move') {
+                applyMove(drag.el, drag.orig, pt.x - drag.start.x, pt.y - drag.start.y);
+                select(drag.el, svg);
+            }
+        });
+        function endDrag() {
+            if (drag && drag.mode === 'shape') {
+                var s = drag.el;
+                var tiny = (s.dataset.type === 'rect' && (+s.getAttribute('width') < 3 || +s.getAttribute('height') < 3)) ||
+                           (s.dataset.type === 'ellipse' && (+s.getAttribute('rx') < 2 || +s.getAttribute('ry') < 2)) ||
+                           (s.dataset.type === 'line' && Math.hypot(+s.getAttribute('x2') - +s.getAttribute('x1'), +s.getAttribute('y2') - +s.getAttribute('y1')) < 3);
+                if (tiny) { s.remove(); select(null); }
+            }
+            drag = null;
+        }
+        svg.addEventListener('pointerup', endDrag);
+        svg.addEventListener('pointercancel', endDrag);
+    }
+    function snapshot(elm) {
+        var o = {};
+        ['x', 'y', 'cx', 'cy', 'x1', 'y1', 'x2', 'y2'].forEach(function (k) { if (elm.hasAttribute(k)) o[k] = parseFloat(elm.getAttribute(k)); });
+        o.tx = parseFloat(elm.dataset.tx || 0); o.ty = parseFloat(elm.dataset.ty || 0);
+        return o;
+    }
+    function applyMove(elm, o, dx, dy) {
+        var t = elm.dataset.type;
+        if (t === 'path') { elm.dataset.tx = String(o.tx + dx); elm.dataset.ty = String(o.ty + dy); elm.setAttribute('transform', 'translate(' + (o.tx + dx) + ' ' + (o.ty + dy) + ')'); }
+        else if (t === 'line') { elm.setAttribute('x1', o.x1 + dx); elm.setAttribute('y1', o.y1 + dy); elm.setAttribute('x2', o.x2 + dx); elm.setAttribute('y2', o.y2 + dy); }
+        else if (t === 'ellipse') { elm.setAttribute('cx', o.cx + dx); elm.setAttribute('cy', o.cy + dy); }
+        else { elm.setAttribute('x', o.x + dx); elm.setAttribute('y', o.y + dy); }
+    }
+
+    // ---------- toolbar ----------
+    function setTool(name) {
+        tool = name;
+        document.querySelectorAll('.ed-tool').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === name); });
+    }
+    document.querySelectorAll('.ed-tool').forEach(function (b) { b.addEventListener('click', function () { setTool(b.dataset.tool); }); });
+    $('#edImageBtn').addEventListener('click', function () { $('#edImageInput').click(); });
+    $('#edImageInput').addEventListener('change', function () {
+        var f = this.files[0]; this.value = '';
+        if (!f || !pages.length) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+                var pg = pages[activePage] || pages[0];
+                var wdt = pg.w * 0.35, hgt = wdt * (img.naturalHeight / img.naturalWidth);
+                var im = el('image', baseAttrs('image'));
+                im.setAttribute('href', reader.result);
+                im.setAttribute('x', (pg.w - wdt) / 2); im.setAttribute('y', (pg.h - hgt) / 2);
+                im.setAttribute('width', wdt); im.setAttribute('height', hgt);
+                im.dataset.aspect = String(img.naturalHeight / img.naturalWidth);
+                pg.svg.insertBefore(im, pg.selBox);
+                select(im, pg.svg);
+                setTool('select');
+                setStatus('Image added to page ' + ((activePage || 0) + 1) + '. Drag it to move it; use the Size slider to resize it.', 'info');
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(f);
+    });
+    textIn.addEventListener('input', function () { if (selected && selected.dataset.type === 'text') { selected.textContent = textIn.value; select(selected); } });
+    boldIn.addEventListener('change', function () { if (selected && selected.dataset.type === 'text') selected.setAttribute('font-weight', boldIn.checked ? '700' : '400'); });
+    colorIn.addEventListener('input', function () {
+        if (!selected) return;
+        var t = selected.dataset.type;
+        if (t === 'text') selected.setAttribute('fill', colorIn.value);
+        else if (t !== 'image') selected.setAttribute('stroke', colorIn.value);
+    });
+    fillIn.addEventListener('change', function () {
+        if (selected && (selected.dataset.type === 'rect' || selected.dataset.type === 'ellipse')) selected.setAttribute('fill', fillIn.checked ? colorIn.value : 'none');
+    });
+    sizeIn.addEventListener('input', function () {
+        if (!selected) return;
+        var t = selected.dataset.type, v = +sizeIn.value;
+        if (t === 'text') { selected.setAttribute('font-size', v); select(selected); }
+        else if (t === 'image') {
+            var pg = pages[+selected.ownerSVGElement.dataset.page];
+            var wdt = pg.w * (v / 100);
+            selected.setAttribute('width', wdt); selected.setAttribute('height', wdt * parseFloat(selected.dataset.aspect || 1));
+            select(selected);
+        } else { selected.setAttribute('stroke-width', Math.max(0.75, v / 10)); }
+    });
+    $('#edDelete').addEventListener('click', function () { if (selected) { selected.remove(); select(null); setStatus('Removed.', 'info'); } });
+    $('#edReset').addEventListener('click', function () {
+        pdfDoc = null; rawBytes = null; pages = []; selected = null; stage.innerHTML = '';
+        toolbar.style.display = 'none'; actions.style.display = 'none'; dropZone.style.display = 'block';
+        setStatus('');
+    });
+
+    // ---------- export ----------
+    function download(bytes, name) {
+        var blob = new Blob([bytes], { type: 'application/pdf' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }
+    $('#edDownload').addEventListener('click', async function () {
+        if (!pdfDoc) return;
+        var btn = this; btn.disabled = true;
+        setStatus('Building your edited PDF…');
+        try {
+            var PDFLib = window.PDFLib;
+            var doc = await PDFLib.PDFDocument.load(rawBytes.slice(0));
+            var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+            var fontB = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+            var outPages = doc.getPages();
+            for (var i = 0; i < pages.length; i++) {
+                var pg = pages[i], page = outPages[i], H = pg.h;
+                var kids = pg.svg.querySelectorAll('[data-type]');
+                for (var j = 0; j < kids.length; j++) {
+                    var n = kids[j], t = n.dataset.type;
+                    if (t === 'text') {
+                        var c = hexRgb(n.getAttribute('fill') || '#111827');
+                        page.drawText(n.textContent || '', {
+                            x: parseFloat(n.getAttribute('x')), y: H - parseFloat(n.getAttribute('y')),
+                            size: parseFloat(n.getAttribute('font-size') || 28),
+                            font: n.getAttribute('font-weight') === '700' ? fontB : font,
+                            color: PDFLib.rgb(c.r, c.g, c.b)
+                        });
+                    } else if (t === 'image') {
+                        var href = n.getAttribute('href') || '';
+                        var emb = href.indexOf('data:image/png') === 0 ? await doc.embedPng(href) : await doc.embedJpg(href);
+                        var iw = parseFloat(n.getAttribute('width')), ih = parseFloat(n.getAttribute('height'));
+                        page.drawImage(emb, { x: parseFloat(n.getAttribute('x')), y: H - parseFloat(n.getAttribute('y')) - ih, width: iw, height: ih });
+                    } else if (t === 'path') {
+                        var pc = hexRgb(n.getAttribute('stroke') || '#111827');
+                        page.drawSvgPath(n.getAttribute('d'), {
+                            x: parseFloat(n.dataset.tx || 0), y: H - parseFloat(n.dataset.ty || 0),
+                            borderColor: PDFLib.rgb(pc.r, pc.g, pc.b), borderWidth: parseFloat(n.getAttribute('stroke-width') || 2)
+                        });
+                    } else if (t === 'rect') {
+                        var rc = hexRgb(n.getAttribute('stroke') || '#111827');
+                        var rf = n.getAttribute('fill');
+                        page.drawRectangle({
+                            x: parseFloat(n.getAttribute('x')), y: H - parseFloat(n.getAttribute('y')) - parseFloat(n.getAttribute('height')),
+                            width: parseFloat(n.getAttribute('width')), height: parseFloat(n.getAttribute('height')),
+                            borderColor: PDFLib.rgb(rc.r, rc.g, rc.b), borderWidth: parseFloat(n.getAttribute('stroke-width') || 2),
+                            color: rf && rf !== 'none' ? PDFLib.rgb(hexRgb(rf).r, hexRgb(rf).g, hexRgb(rf).b) : undefined, opacity: 0.18
+                        });
+                    } else if (t === 'ellipse') {
+                        var ec = hexRgb(n.getAttribute('stroke') || '#111827');
+                        var ef = n.getAttribute('fill');
+                        page.drawEllipse({
+                            x: parseFloat(n.getAttribute('cx')), y: H - parseFloat(n.getAttribute('cy')),
+                            xScale: parseFloat(n.getAttribute('rx')), yScale: parseFloat(n.getAttribute('ry')),
+                            borderColor: PDFLib.rgb(ec.r, ec.g, ec.b), borderWidth: parseFloat(n.getAttribute('stroke-width') || 2),
+                            color: ef && ef !== 'none' ? PDFLib.rgb(hexRgb(ef).r, hexRgb(ef).g, hexRgb(ef).b) : undefined, opacity: 0.18
+                        });
+                    } else if (t === 'line') {
+                        var lc = hexRgb(n.getAttribute('stroke') || '#111827');
+                        page.drawLine({
+                            start: { x: parseFloat(n.getAttribute('x1')), y: H - parseFloat(n.getAttribute('y1')) },
+                            end: { x: parseFloat(n.getAttribute('x2')), y: H - parseFloat(n.getAttribute('y2')) },
+                            thickness: parseFloat(n.getAttribute('stroke-width') || 2), color: PDFLib.rgb(lc.r, lc.g, lc.b)
+                        });
+                    }
+                }
+            }
+            var bytes = await doc.save();
+            download(bytes, fileName.replace(/\.pdf$/i, '') + '-edited.pdf');
+            setStatus('Done! Your edited PDF has been downloaded.', 'info');
+        } catch (e) {
+            setStatus('Sorry — something went wrong while building your PDF. ' + (e && e.message ? e.message : ''), 'error');
+        }
+        btn.disabled = false;
+    });
+
+    ensureLibs().catch(function () {});
+})();
+</script>
+
+
+<script>
+function toggleMenu(){
+    const menu = document.getElementById('mobileMenu');
+    const btn = document.getElementById('hamburger');
+    if(menu) menu.classList.toggle('open');
+    if(btn) btn.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>
