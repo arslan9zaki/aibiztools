@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unlock PDF — Remove PDF Password Free | AI Biz Tools</title>
+<meta name="description" content="Unlock a PDF by re-saving it without its password protection, so you can open and edit it freely. Free, no signup, 100% in your browser. Only use it on files you own or have the right to unlock.">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+html { scroll-behavior:smooth; }
+body { background:#0f172a; color:white; min-height:100vh; display:flex; flex-direction:column; }
+
+header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 8%; background:rgba(15,23,42,0.95); backdrop-filter:blur(12px);
+    position:sticky; top:0; z-index:100; border-bottom:1px solid rgba(59,130,246,0.15);
+}
+.logo { font-size:24px; font-weight:800; color:#3b82f6; text-decoration:none; letter-spacing:-0.5px; }
+.logo span { color:white; }
+.back-btn {
+    text-decoration:none; background:transparent; border:1px solid rgba(59,130,246,0.4);
+    color:#93c5fd; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; transition:0.3s;
+}
+.back-btn:hover { background:rgba(59,130,246,0.1); border-color:#3b82f6; }
+
+.page-hero {
+    text-align:center; padding:64px 20px 40px;
+    background:linear-gradient(135deg,#0f172a,#1e293b); position:relative; overflow:hidden;
+}
+.badge {
+    display:inline-flex; align-items:center; gap:8px; background:rgba(59,130,246,0.12);
+    border:1px solid rgba(59,130,246,0.25); color:#93c5fd; font-size:12px; font-weight:600;
+    padding:7px 16px; border-radius:50px; margin-bottom:22px; letter-spacing:0.3px;
+}
+.page-hero h1 { font-size:clamp(32px,5vw,54px); font-weight:800; line-height:1.15; margin-bottom:16px; letter-spacing:-1px; }
+.page-hero h1 span { color:#3b82f6; }
+.page-hero p { color:#94a3b8; font-size:17px; max-width:640px; margin:0 auto; }
+
+.editor-wrap { max-width:900px; width:92%; margin:0 auto; padding:36px 0 70px; flex:1; }
+
+.drop-zone {
+    border:2px dashed rgba(59,130,246,0.45); border-radius:16px; padding:44px 20px;
+    text-align:center; cursor:pointer; transition:0.3s; background:rgba(59,130,246,0.05);
+}
+.drop-zone:hover, .drop-zone.drag { background:rgba(59,130,246,0.12); border-color:#3b82f6; }
+.drop-zone .big { font-size:44px; margin-bottom:10px; }
+.drop-zone h3 { font-size:20px; margin-bottom:6px; }
+.drop-zone p { color:#94a3b8; font-size:14px; }
+
+.toolbar { display:none; flex-wrap:wrap; gap:12px; align-items:center; margin:26px 0 14px; }
+.toolbar .info { color:#94a3b8; font-size:14px; margin-right:auto; }
+.btn {
+    border:none; cursor:pointer; font-weight:600; font-size:14px; border-radius:8px;
+    padding:11px 22px; transition:0.3s; font-family:'Poppins',sans-serif;
+}
+.btn-primary { background:#3b82f6; color:white; }
+.btn-primary:hover { background:#2563eb; }
+.btn-primary:disabled { background:#334155; cursor:not-allowed; }
+.btn-ghost { background:transparent; border:1px solid rgba(59,130,246,0.4); color:#93c5fd; }
+.btn-ghost:hover { background:rgba(59,130,246,0.1); }
+
+.page-list { display:flex; flex-direction:column; gap:10px; }
+.page-row {
+    display:flex; align-items:center; gap:14px; background:#1e293b;
+    border:1px solid rgba(59,130,246,0.15); border-radius:12px; padding:12px 16px;
+}
+.page-num {
+    background:#3b82f6; color:white; font-weight:700; font-size:13px;
+    min-width:40px; height:40px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+}
+.page-meta { flex:1; min-width:0; }
+.page-meta .fname { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.page-meta .fsub { font-size:12px; color:#94a3b8; }
+.row-btns { display:flex; gap:6px; }
+.icon-btn {
+    background:#0f172a; color:#cbd5e1; border:1px solid rgba(148,163,184,0.25);
+    width:36px; height:36px; border-radius:8px; cursor:pointer; font-size:15px; transition:0.2s;
+}
+.icon-btn:hover { border-color:#3b82f6; color:white; }
+.icon-btn.danger:hover { border-color:#ef4444; color:#fca5a5; }
+
+.status { text-align:center; color:#94a3b8; font-size:14px; margin-top:18px; min-height:20px; }
+.status.error { color:#fca5a5; }
+.privacy-note {
+    margin-top:34px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.25);
+    color:#86efac; border-radius:12px; padding:14px 18px; font-size:13.5px; text-align:center;
+}
+footer { text-align:center; padding:26px 16px; color:#64748b; font-size:13px; border-top:1px solid rgba(59,130,246,0.12); }
+</style>
+<!-- ═══ AI Biz Tools — 3D Design Overhaul (injected) ═══ -->
+<style>
+/* ── Animated aurora backdrop ── */
+body { background:#070d1d !important; }
+body::before {
+    content:''; position:fixed; inset:-20%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 15% 20%, rgba(59,130,246,0.20), transparent 60%),
+      radial-gradient(700px 500px at 85% 15%, rgba(139,92,246,0.16), transparent 60%),
+      radial-gradient(800px 600px at 50% 90%, rgba(14,165,233,0.12), transparent 60%);
+    animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+body > * { position:relative; z-index:1; }
+
+/* ── Glass + depth on cards & panels ── */
+.tool-card, .form-box, .preview-box, .newsletter-box, .page-row, .referee-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)) !important;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(96,165,250,0.28) !important;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.09) !important;
+    transform-style: preserve-3d;
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+}
+.tool-card:hover, .page-row:hover, .referee-card:hover {
+    border-color: rgba(96,165,250,0.65) !important;
+    box-shadow: 0 34px 64px rgba(0,0,0,0.55), 0 0 32px rgba(59,130,246,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+}
+
+/* Glare sweep following the cursor (JS sets --mx/--my) */
+.tool-card { position:relative; overflow:hidden; }
+.tool-card::after {
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+    background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.14), transparent 45%);
+}
+.tool-card:hover::after { opacity:1; }
+
+/* Floating 3D icons */
+.tool-icon-wrap {
+    transform: translateZ(35px);
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,0.45));
+    animation: iconFloat 5s ease-in-out infinite;
+}
+@keyframes iconFloat { 0%,100% { transform: translateZ(35px) translateY(0); } 50% { transform: translateZ(35px) translateY(-7px); } }
+
+/* ── Premium gradient buttons with depth ── */
+.hero-btn, .nav-btn, .tool-btn, .generate-btn, .btn-primary, .action-btn {
+    background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
+    box-shadow: 0 12px 26px rgba(59,130,246,0.40), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+    transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+.hero-btn:hover, .nav-btn:hover, .tool-btn:hover, .generate-btn:hover, .btn-primary:hover, .action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(124,58,237,0.45), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+    filter: brightness(1.08);
+}
+.hero-btn:active, .nav-btn:active, .tool-btn:active, .generate-btn:active, .btn-primary:active, .action-btn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* ── Headline glow ── */
+.page-hero h1 span, .hero-content h1 span, .hero h1 span {
+    filter: drop-shadow(0 0 22px rgba(59,130,246,0.45));
+}
+
+/* ── Inputs: soft depth + focus glow ── */
+input, textarea, select { transition: box-shadow .25s ease, border-color .25s ease; }
+input:focus, textarea:focus, select:focus {
+    border-color:#3b82f6 !important; outline:none;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.28), 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* ── Scroll reveal (only when JS enables it) ── */
+html.js-anim .tool-card { opacity:0; transform: translateY(26px); }
+html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1.2); }
+
+/* ── PDF editor drop zone: alive ── */
+.drop-zone { transition: all .3s ease; box-shadow: inset 0 0 40px rgba(59,130,246,0.06); }
+.drop-zone:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(0,0,0,0.4), inset 0 0 50px rgba(59,130,246,0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+    body::before, .tool-icon-wrap { animation: none !important; }
+}
+
+/* ===== PDF Editor v2 ===== */
+.mode-note { color:#94a3b8; font-size:13px; text-align:center; margin-top:12px; }
+.actions {
+    display:none; flex-direction:column; gap:14px; background:#1e293b;
+    border:1px solid rgba(59,130,246,0.18); border-radius:14px; padding:18px; margin:18px 0 6px;
+}
+.actions.visible { display:flex; }
+.act-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.act-row .lbl { color:#94a3b8; font-size:13px; font-weight:600; margin-right:2px; min-width:86px; }
+.btn-sm { padding:9px 16px; font-size:13px; }
+.btn.active { background:#3b82f6; color:#fff; border-color:#3b82f6; }
+.act-input, .act-select {
+    background:#0f172a; border:1px solid rgba(59,130,246,0.35); color:#e2e8f0;
+    border-radius:8px; padding:9px 12px; font-size:13px; font-family:'Poppins',sans-serif;
+}
+.act-input { min-width:170px; }
+.act-input:focus, .act-select:focus { outline:none; border-color:#3b82f6; }
+.progress-wrap { display:none; height:8px; background:#0f172a; border-radius:99px; overflow:hidden; margin-top:4px; }
+.progress-wrap.visible { display:block; }
+.progress-bar { height:100%; width:0%; background:#3b82f6; border-radius:99px; transition:width .25s; }
+
+.page-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:14px; margin-top:18px; }
+.page-card {
+    background:#1e293b; border:2px solid rgba(59,130,246,0.15); border-radius:12px;
+    padding:10px; cursor:pointer; position:relative; transition:border-color .2s, transform .2s;
+}
+.page-card:hover { border-color:rgba(59,130,246,0.5); }
+.page-card.selected { border-color:#3b82f6; background:#243349; }
+.page-card.dragging { opacity:.4; }
+.page-card.drop-target { border-color:#22c55e; }
+.page-card .thumb {
+    width:100%; aspect-ratio:1/1.3; object-fit:contain; background:#fff; border-radius:6px; display:block;
+}
+.page-card .thumb-rot { transition:transform .25s; }
+.page-card .p-label { font-size:11px; color:#94a3b8; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.page-card .p-num { position:absolute; top:6px; left:6px; background:rgba(15,23,42,.85); color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; }
+.page-card .p-check { position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:rgba(15,23,42,.85); color:#22c55e; font-size:13px; font-weight:800; display:none; align-items:center; justify-content:center; }
+.page-card.selected .p-check { display:flex; }
+.page-card .p-btns { display:flex; gap:6px; margin-top:8px; }
+.page-card .p-btns button {
+    flex:1; background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.3); color:#93c5fd;
+    border-radius:6px; padding:5px 0; font-size:13px; cursor:pointer; transition:.2s;
+}
+.page-card .p-btns button:hover { background:rgba(59,130,246,.25); }
+.page-card .p-btns button.danger { color:#fca5a5; border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.08); }
+.page-card .p-btns button.danger:hover { background:rgba(239,68,68,.2); }
+.file-chip { display:inline-flex; align-items:center; gap:8px; background:#1e293b; border:1px solid rgba(59,130,246,.2); color:#cbd5e1; border-radius:99px; padding:6px 14px; font-size:12px; margin:0 6px 8px 0; }
+.file-chip b { color:#fff; }
+#fileChips { margin-top:16px; }
+@media (max-width:560px){ .page-grid{ grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); } .act-row .lbl{ min-width:100%; } }
+
+/* ===== Site header (complete) ===== */
+/* ================= NAVBAR ================= */
+
+.main-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 8%;
+    background:rgba(15,23,42,0.95);
+    backdrop-filter:blur(12px);
+    position:sticky;
+    top:0;
+    z-index:1000;
+    border-bottom:1px solid rgba(59,130,246,0.15);
+}
+
+.logo{
+    font-size:26px;
+    font-weight:800;
+    color:#3b82f6;
+    letter-spacing:-0.5px;
+    text-decoration:none;
+}
+
+.logo span{
+    color:white;
+}
+
+.navbar{
+    display:flex;
+    gap:30px;
+    align-items:center;
+}
+
+.navbar a{
+    color:#cbd5e1;
+    text-decoration:none;
+    transition:0.3s;
+    font-size:15px;
+    font-weight:500;
+}
+
+.navbar a:hover{
+    color:#3b82f6;
+}
+
+.nav-btn{
+    background:#3b82f6;
+    color:white !important;
+    padding:11px 22px;
+    border-radius:8px;
+    font-weight:600 !important;
+    font-size:14px !important;
+    white-space:nowrap;
+}
+
+.nav-btn:hover{
+    background:#2563eb !important;
+    transform:translateY(-1px);
+}
+
+/* ===== HAMBURGER ===== */
+
+.hamburger{
+    display:none;
+    flex-direction:column;
+    gap:5px;
+    cursor:pointer;
+    padding:4px;
+    background:none;
+    border:none;
+}
+
+.hamburger span{
+    display:block;
+    width:25px;
+    height:2px;
+    background:white;
+    border-radius:2px;
+    transition:0.3s;
+}
+
+.hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2){ opacity:0; }
+.hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+.mobile-menu{
+    display:none;
+    flex-direction:column;
+    gap:0;
+    background:#1e293b;
+    border-top:1px solid rgba(59,130,246,0.2);
+    padding:10px 0;
+}
+
+.mobile-menu.open{
+    display:flex;
+}
+
+.mobile-menu a{
+    color:#cbd5e1;
+    text-decoration:none;
+    padding:14px 8%;
+    font-size:15px;
+    font-weight:500;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    transition:0.2s;
+}
+
+.mobile-menu a:hover{
+    background:rgba(59,130,246,0.1);
+    color:#3b82f6;
+}
+
+.mobile-menu .nav-btn{
+    margin:12px 8%;
+    text-align:center;
+    border-radius:8px;
+    padding:13px;
+    border-bottom:none;
+}
+@media(max-width:768px){
+
+    .navbar{ display:none; }
+    .hamburger{ display:flex; }
+
+    .hero-content h1{ font-size:36px; }
+    .hero-content p{ font-size:16px; }
+    .hero-stats{ gap:28px; }
+    .stat-item .num{ font-size:22px; }
+
+    .section-header h2{ font-size:28px; }
+    .newsletter-box{ padding:40px 24px; }
+    .newsletter-box h2{ font-size:26px; }
+
+    .footer-top{ grid-template-columns:1fr; gap:32px; }
+    .footer-bottom{ flex-direction:column; text-align:center; }
+
+    .ai-tools-section{ padding:70px 5%; }
+    .features-section{ padding:70px 5%; }
+}
+
+.page-title-bar{padding:30px 8% 4px;text-align:center}
+.page-title-bar h1{font-size:clamp(24px,4vw,36px);font-weight:800;margin:0}
+.page-title-bar h1 span{color:#3b82f6}
+.pdf-subbar{padding:10px 8%;background:#1e293b;border-bottom:1px solid rgba(59,130,246,.15)}
+.pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
+
+</style>
+
+<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-unlock.html"><meta property="og:type" content="website"><meta property="og:title" content="Unlock PDF — Remove PDF Password Free | AI Biz Tools"><meta property="og:description" content="Unlock a PDF by re-saving it without its password protection, so you can open and edit it freely. Free, no signup, 100% in your browser. Only use it on files you own or have the right to unlock."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-unlock.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Unlock PDF — Remove PDF Password Free | AI Biz Tools"><meta name="twitter:description" content="Unlock a PDF by re-saving it without its password protection, so you can open and edit it freely. Free, no signup, 100% in your browser. Only use it on files you own or have the right to unlock."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Unlock PDF", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Unlock a PDF by re-saving it without its password protection, so you can open and edit it freely. Free, no signup, 100% in your browser. Only use it on files you own or have the right to unlock."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script></head>
+<body>
+
+<header class="main-header">
+
+    <a href="index.html" class="logo">AI <span>Biz</span> Tools</a>
+
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="blog.html">Blog</a>
+        <a href="contact.html">Contact</a>
+        <a href="resume-generator.html" class="nav-btn">🚀 Try Free Tools</a>
+    </nav>
+
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+</header>
+
+<!-- MOBILE MENU -->
+<nav class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="blog.html">Blog</a>
+    <a href="contact.html">Contact</a>
+    <a href="resume-generator.html" class="nav-btn">🚀 Try Free Tools</a>
+</nav>
+<div class="pdf-subbar"><a href="pdf-editor.html">← All PDF Tools</a></div>
+
+<section class="page-hero">
+    <div class="badge">🔓 FREE UNLOCK PDF — NO SIGNUP</div>
+    <h1>Unlock Your PDF <span>& Remove the Password</span></h1>
+    <p>Upload your own PDF and download a fresh copy saved without password protection. Only unlock files you own or have the right to unlock.</p>
+</section>
+
+<main class="editor-wrap">
+
+    <div class="drop-zone" id="dropZone">
+        <div class="big">📄</div>
+        <h3>Drop your PDF or image files here</h3>
+        <p>or click to browse — merge PDFs, organise pages visually, convert images to PDF</p>
+        <input type="file" id="fileInput" accept="application/pdf,image/png,image/jpeg,image/webp" multiple hidden>
+    </div>
+    <div id="fileChips"></div>
+
+    <div class="toolbar" id="toolbar">
+        <span class="info" id="pageInfo"></span>
+        <button class="btn btn-ghost" id="addMoreBtn">＋ Add More Files</button>
+        <button class="btn btn-ghost" id="selectAllBtn">Select All</button>
+        <button class="btn btn-ghost" id="selectNoneBtn">Select None</button>
+        <button class="btn btn-ghost" id="clearBtn">Clear All</button>
+    </div>
+
+    <div class="actions" id="actionsPanel">
+        <div class="act-row">
+            <span class="lbl">Download</span>
+            <button class="btn btn-primary btn-sm" id="downloadBtn">⬇ Download Unlocked PDF</button>
+            <button class="btn btn-ghost btn-sm" id="extractBtn">✂ Extract selected → PDF</button>
+            <button class="btn btn-ghost btn-sm" id="splitBtn">📄 One PDF per page</button>
+            <button class="btn btn-ghost btn-sm" id="pngBtn">🖼 Pages → PNG images</button>
+        </div>
+        <div class="act-row">
+            <span class="lbl">Enhance</span>
+            <button class="btn btn-ghost btn-sm" id="pageNumToggle">🔢 Page numbers: Off</button>
+            <select class="act-select" id="pageNumPos">
+                <option value="br">Bottom right</option>
+                <option value="bc">Bottom centre</option>
+                <option value="bl">Bottom left</option>
+            </select>
+            <input class="act-input" id="watermarkInput" type="text" placeholder="Watermark text (optional)" maxlength="40">
+        </div>
+        <div class="act-row">
+            <span class="lbl">Compress</span>
+            <button class="btn btn-ghost btn-sm" id="compressToggle">🗜 Compress: Off</button>
+            <select class="act-select" id="compressLevel">
+                <option value="0.5">Strong (smallest file)</option>
+                <option value="0.7" selected>Balanced</option>
+                <option value="0.9">Light (best quality)</option>
+            </select>
+            <span style="color:#64748b;font-size:12px;">Compress rebuilds pages as images — best for scanned PDFs.</span>
+        </div>
+        <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <div class="page-grid" id="pageGrid"></div>
+    <div class="status" id="status"></div>
+
+    <div class="privacy-note">🔒 100% private: this tool runs entirely in your browser. Your files are never uploaded to any server. Unlock: your file is re-saved as a clean copy — nothing is sent anywhere.</div>
+
+</main>
+
+<footer>© 2026 AI Biz Tools — Free tools for your career.</footer>
+
+<script>
+(function () {
+    'use strict';
+
+    var statusEl = document.getElementById('status');
+    function setStatus(msg, isError) {
+        statusEl.textContent = msg || '';
+        statusEl.className = 'status' + (isError ? ' error' : '');
+    }
+    function setProgress(pct) {
+        var wrap = document.getElementById('progressWrap');
+        var bar = document.getElementById('progressBar');
+        if (pct === null) { wrap.classList.remove('visible'); bar.style.width = '0%'; return; }
+        wrap.classList.add('visible');
+        bar.style.width = Math.round(pct) + '%';
+    }
+
+    // ---------- Library loading with fallback ----------
+    function loadScript(src) {
+        return new Promise(function (res, rej) {
+            var s = document.createElement('script');
+            s.src = src; s.onload = res; s.onerror = rej;
+            document.head.appendChild(s);
+        });
+    }
+    async function ensureLibs() {
+        if (typeof PDFLib === 'undefined') {
+            try { await loadScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'); } catch (e) { /* fall through */ }
+        }
+        if (typeof pdfjsLib === 'undefined') {
+            try { await loadScript('https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'); } catch (e) { /* fall through */ }
+        }
+        if (typeof pdfjsLib !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        return typeof PDFLib !== 'undefined';
+    }
+
+    // ---------- State ----------
+    var sources = {};   // id -> {id, name, kind, libDoc, jsDoc, pageCount, imgBytes, imgType, imgW, imgH, size}
+    var pages = [];     // {srcId, pageIndex, rotation, selected, thumb}
+    var srcSeq = 0;
+    var opts = { pageNumbers: false, compress: false };
+
+    var dropZone = document.getElementById('dropZone');
+    var fileInput = document.getElementById('fileInput');
+    var pageGrid = document.getElementById('pageGrid');
+    var toolbar = document.getElementById('toolbar');
+    var actionsPanel = document.getElementById('actionsPanel');
+    var pageInfo = document.getElementById('pageInfo');
+    var chipsEl = document.getElementById('fileChips');
+
+    function fmtSize(b) {
+        if (!b && b !== 0) return '';
+        if (b < 1024) return b + ' B';
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+        return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    // ---------- Adding files ----------
+    dropZone.addEventListener('click', function () { fileInput.click(); });
+    document.getElementById('addMoreBtn').addEventListener('click', function () { fileInput.click(); });
+    dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('drag'); });
+    dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('drag'); });
+    dropZone.addEventListener('drop', function (e) {
+        e.preventDefault(); dropZone.classList.remove('drag');
+        addFiles([].slice.call(e.dataTransfer.files));
+    });
+    fileInput.addEventListener('change', function () { addFiles([].slice.call(fileInput.files)); fileInput.value = ''; });
+
+    async function addFiles(files) {
+        if (!files.length) return;
+        var ok = await ensureLibs();
+        if (!ok) { setStatus('The PDF engine could not be loaded. Please check your connection and refresh the page.', true); return; }
+        setStatus('Loading files…');
+        for (var f = 0; f < files.length; f++) {
+            var file = files[f];
+            try {
+                if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+                    await addPdf(file);
+                } else if (/^image\//.test(file.type)) {
+                    await addImage(file);
+                } else {
+                    setStatus('"' + file.name + '" is not a PDF or image file.', true);
+                }
+            } catch (err) {
+                setStatus('Could not read "' + file.name + '" — it may be corrupted or password-protected.', true);
+            }
+        }
+        setStatus(pages.length ? '' : statusEl.textContent);
+        render();
+    }
+
+    async function addPdf(file) {
+        var buf = await file.arrayBuffer();
+        var libDoc = await PDFLib.PDFDocument.load(buf.slice(0), { ignoreEncryption: true });
+        var jsDoc = null;
+        try { jsDoc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise; } catch (e) { jsDoc = null; }
+        var id = 'src' + (++srcSeq);
+        var count = libDoc.getPageCount();
+        sources[id] = { id: id, name: file.name, kind: 'pdf', libDoc: libDoc, jsDoc: jsDoc, pageCount: count, size: file.size };
+        for (var i = 0; i < count; i++) {
+            var thumb = await renderThumb(sources[id], i);
+            pages.push({ srcId: id, pageIndex: i, rotation: 0, selected: false, thumb: thumb });
+        }
+    }
+
+    async function renderThumb(src, pageIndex) {
+        if (!src.jsDoc) return '';
+        try {
+            var page = await src.jsDoc.getPage(pageIndex + 1);
+            var base = page.getViewport({ scale: 1 });
+            var scale = 220 / base.width;
+            var vp = page.getViewport({ scale: scale });
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            return canvas.toDataURL('image/jpeg', 0.72);
+        } catch (e) { return ''; }
+    }
+
+    async function addImage(file) {
+        var id = 'src' + (++srcSeq);
+        var buf = await file.arrayBuffer();
+        var bytes = new Uint8Array(buf);
+        var type = 'png';
+        if (file.type === 'image/jpeg') type = 'jpg';
+        if (file.type === 'image/webp') {
+            // pdf-lib cannot embed WebP — convert to PNG via canvas
+            bytes = await imageToPngBytes(file);
+            type = 'png';
+        }
+        var url = URL.createObjectURL(file);
+        var dims = await new Promise(function (res) {
+            var img = new Image();
+            img.onload = function () { res({ w: img.naturalWidth, h: img.naturalHeight }); };
+            img.onerror = function () { res({ w: 595, h: 842 }); };
+            img.src = url;
+        });
+        sources[id] = { id: id, name: file.name, kind: 'image', imgBytes: bytes, imgType: type, imgW: dims.w, imgH: dims.h, pageCount: 1, size: file.size };
+        pages.push({ srcId: id, pageIndex: 0, rotation: 0, selected: false, thumb: url });
+    }
+
+    function imageToPngBytes(file) {
+        return new Promise(function (res, rej) {
+            var img = new Image();
+            img.onload = function () {
+                var c = document.createElement('canvas');
+                c.width = img.naturalWidth; c.height = img.naturalHeight;
+                c.getContext('2d').drawImage(img, 0, 0);
+                c.toBlob(function (b) {
+                    b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); });
+                }, 'image/png');
+            };
+            img.onerror = rej;
+            img.src = URL.createObjectURL(file);
+        });
+    }
+
+    // ---------- Rendering the grid ----------
+    function render() {
+        // chips
+        chipsEl.innerHTML = '';
+        Object.keys(sources).forEach(function (id) {
+            var s = sources[id];
+            var used = pages.some(function (p) { return p.srcId === id; });
+            if (!used) return;
+            var chip = document.createElement('span');
+            chip.className = 'file-chip';
+            var b = document.createElement('b'); b.textContent = s.name;
+            chip.appendChild(b);
+            chip.appendChild(document.createTextNode(' · ' + s.pageCount + ' page' + (s.pageCount === 1 ? '' : 's') + ' · ' + fmtSize(s.size)));
+            chipsEl.appendChild(chip);
+        });
+
+        toolbar.style.display = pages.length ? 'flex' : 'none';
+        actionsPanel.classList.toggle('visible', !!pages.length);
+        var sel = pages.filter(function (p) { return p.selected; }).length;
+        pageInfo.textContent = pages.length
+            ? pages.length + ' page' + (pages.length === 1 ? '' : 's') + ' in output' + (sel ? ' · ' + sel + ' selected' : '')
+            : '';
+
+        pageGrid.innerHTML = '';
+        pages.forEach(function (p, idx) {
+            var src = sources[p.srcId];
+            var card = document.createElement('div');
+            card.className = 'page-card' + (p.selected ? ' selected' : '');
+            card.draggable = true;
+            card.dataset.idx = idx;
+
+            var num = document.createElement('span'); num.className = 'p-num'; num.textContent = idx + 1;
+            var check = document.createElement('span'); check.className = 'p-check'; check.textContent = '✓';
+            card.appendChild(num); card.appendChild(check);
+
+            if (p.thumb) {
+                var img = document.createElement('img');
+                img.className = 'thumb thumb-rot';
+                img.src = p.thumb; img.alt = 'Page preview';
+                img.style.transform = 'rotate(' + p.rotation + 'deg)';
+                card.appendChild(img);
+            } else {
+                var ph = document.createElement('div');
+                ph.className = 'thumb';
+                ph.style.display = 'flex'; ph.style.alignItems = 'center'; ph.style.justifyContent = 'center';
+                ph.style.fontSize = '34px'; ph.textContent = '📄';
+                card.appendChild(ph);
+            }
+
+            var label = document.createElement('div');
+            label.className = 'p-label';
+            label.textContent = (src.kind === 'pdf' ? 'Page ' + (p.pageIndex + 1) + ' · ' : 'Image · ') + src.name;
+            card.appendChild(label);
+
+            var btns = document.createElement('div'); btns.className = 'p-btns';
+            [['rot', '⟳', 'Rotate 90°'], ['dup', '⧉', 'Duplicate'], ['up', '↑', 'Move up'], ['down', '↓', 'Move down'], ['del', '✕', 'Remove']]
+                .forEach(function (def) {
+                    var b = document.createElement('button');
+                    b.textContent = def[1]; b.title = def[2];
+                    if (def[0] === 'del') b.className = 'danger';
+                    b.addEventListener('click', function (ev) {
+                        ev.stopPropagation();
+                        var act = def[0];
+                        if (act === 'del') pages.splice(idx, 1);
+                        else if (act === 'dup') pages.splice(idx + 1, 0, { srcId: p.srcId, pageIndex: p.pageIndex, rotation: p.rotation, selected: false, thumb: p.thumb });
+                        else if (act === 'rot') p.rotation = (p.rotation + 90) % 360;
+                        else if (act === 'up' && idx > 0) { var t = pages[idx - 1]; pages[idx - 1] = pages[idx]; pages[idx] = t; }
+                        else if (act === 'down' && idx < pages.length - 1) { var t2 = pages[idx + 1]; pages[idx + 1] = pages[idx]; pages[idx] = t2; }
+                        render();
+                    });
+                    btns.appendChild(b);
+                });
+            card.appendChild(btns);
+
+            card.addEventListener('click', function () { p.selected = !p.selected; render(); });
+
+            card.addEventListener('dragstart', function (e) {
+                card.classList.add('dragging');
+                e.dataTransfer.setData('text/plain', String(idx));
+            });
+            card.addEventListener('dragend', function () {
+                card.classList.remove('dragging');
+                pageGrid.querySelectorAll('.drop-target').forEach(function (c) { c.classList.remove('drop-target'); });
+            });
+            card.addEventListener('dragover', function (e) { e.preventDefault(); card.classList.add('drop-target'); });
+            card.addEventListener('dragleave', function () { card.classList.remove('drop-target'); });
+            card.addEventListener('drop', function (e) {
+                e.preventDefault();
+                var from = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                if (isNaN(from) || from === idx) return;
+                var moved = pages.splice(from, 1)[0];
+                pages.splice(idx, 0, moved);
+                render();
+            });
+
+            pageGrid.appendChild(card);
+        });
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', function () {
+        pages = []; sources = {}; render(); setStatus(''); setProgress(null);
+    });
+    document.getElementById('selectAllBtn').addEventListener('click', function () { pages.forEach(function (p) { p.selected = true; }); render(); });
+    document.getElementById('selectNoneBtn').addEventListener('click', function () { pages.forEach(function (p) { p.selected = false; }); render(); });
+
+    // ---------- Options ----------
+    document.getElementById('pageNumToggle').addEventListener('click', function () {
+        opts.pageNumbers = !opts.pageNumbers;
+        this.textContent = '🔢 Page numbers: ' + (opts.pageNumbers ? 'On' : 'Off');
+        this.classList.toggle('active', opts.pageNumbers);
+    });
+    document.getElementById('compressToggle').addEventListener('click', function () {
+        opts.compress = !opts.compress;
+        this.textContent = '🗜 Compress: ' + (opts.compress ? 'On' : 'Off');
+        this.classList.toggle('active', opts.compress);
+    });
+
+    // ---------- Building PDFs ----------
+    function download(bytes, filename, mime) {
+        var blob = new Blob([bytes], { type: mime || 'application/pdf' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }
+
+    async function embedImagePage(out, p) {
+        var src = sources[p.srcId];
+        var img = src.imgType === 'jpg' ? await out.embedJpg(src.imgBytes) : await out.embedPng(src.imgBytes);
+        var maxW = 595, maxH = 842;
+        var w = src.imgW, h = src.imgH;
+        var k = Math.min(1, maxW / w, maxH / h);
+        if (k <= 0 || !isFinite(k)) k = 1;
+        var page = out.addPage([Math.max(50, w * k), Math.max(50, h * k)]);
+        page.drawImage(img, { x: 0, y: 0, width: w * k, height: h * k });
+        if (p.rotation) page.setRotation(PDFLib.degrees(p.rotation));
+        return page;
+    }
+
+    async function renderPageAsJpeg(src, p, level) {
+        var page = await src.jsDoc.getPage(p.pageIndex + 1);
+        var rot = (page.rotate + p.rotation) % 360;
+        var vp1 = page.getViewport({ scale: 1, rotation: rot });
+        var scale = (level * 2.2) * (595 / vp1.width);
+        var vp = page.getViewport({ scale: scale, rotation: rot });
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        return new Promise(function (res) {
+            canvas.toBlob(function (b) { b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); }); }, 'image/jpeg', 0.82);
+        });
+    }
+
+    async function buildPdf(subset, useCompress) {
+        var out = await PDFLib.PDFDocument.create();
+        var font = null;
+        try { font = await out.embedFont(PDFLib.StandardFonts.Helvetica); } catch (e) { font = null; }
+        var wmText = document.getElementById('watermarkInput').value.trim();
+        var level = parseFloat(document.getElementById('compressLevel').value || '0.7');
+
+        for (var i = 0; i < subset.length; i++) {
+            var p = subset[i];
+            var src = sources[p.srcId];
+            setProgress(((i) / subset.length) * 90);
+            if (src.kind === 'image') {
+                await embedImagePage(out, p);
+            } else if (useCompress && src.jsDoc) {
+                var jpg = await renderPageAsJpeg(src, p, level);
+                var img = await out.embedJpg(jpg);
+                var pg = out.addPage([img.width, img.height]);
+                pg.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+            } else {
+                var copied = (await out.copyPages(src.libDoc, [p.pageIndex]))[0];
+                if (p.rotation) {
+                    var cur = copied.getRotation().angle;
+                    copied.setRotation(PDFLib.degrees((cur + p.rotation) % 360));
+                }
+                out.addPage(copied);
+            }
+        }
+
+        // Page numbers + watermark
+        var built = out.getPages();
+        var total = built.length;
+        for (var j = 0; j < total; j++) {
+            var bp = built[j];
+            var w = bp.getWidth(), h = bp.getHeight();
+            if (opts.pageNumbers && font) {
+                var txt = 'Page ' + (j + 1) + ' of ' + total;
+                var tw = font.widthOfTextAtSize(txt, 9);
+                var pos = document.getElementById('pageNumPos').value;
+                var x = pos === 'bl' ? 36 : (pos === 'bc' ? (w - tw) / 2 : w - tw - 36);
+                bp.drawText(txt, { x: x, y: 24, size: 9, font: font, color: PDFLib.rgb(0.45, 0.45, 0.45) });
+            }
+            if (wmText && font) {
+                var wsize = Math.max(28, Math.min(72, w / 9));
+                var wtw = font.widthOfTextAtSize(wmText, wsize);
+                bp.drawText(wmText, {
+                    x: (w - wtw) / 2, y: h / 2 - wsize / 2, size: wsize, font: font,
+                    color: PDFLib.rgb(0.55, 0.55, 0.6), opacity: 0.16, rotate: PDFLib.degrees(45)
+                });
+            }
+        }
+
+        out.setTitle('Edited with AI Biz Tools PDF Editor');
+        out.setCreator('AI Biz Tools — aibiztools');
+        setProgress(96);
+        var bytes = await out.save();
+        setProgress(100);
+        setTimeout(function () { setProgress(null); }, 600);
+        return bytes;
+    }
+
+    var busy = false;
+    async function runBuild(subset, filename, useCompress, doneMsg) {
+        if (busy) return;
+        if (!subset.length) { setStatus('Nothing to download yet — add a file and choose your pages.', true); return; }
+        busy = true;
+        setStatus('Building your PDF…');
+        try {
+            var bytes = await buildPdf(subset, useCompress);
+            download(bytes, filename);
+            setStatus((doneMsg || 'Done!') + ' Downloaded ' + fmtSize(bytes.length) + '.');
+        } catch (err) {
+            setProgress(null);
+            setStatus('Something went wrong while building the PDF: ' + err.message, true);
+        }
+        busy = false;
+    }
+
+    document.getElementById('downloadBtn').addEventListener('click', function () {
+        runBuild(pages.slice(), 'edited.pdf', opts.compress, 'Done! Your edited PDF has been downloaded.');
+    });
+    document.getElementById('extractBtn').addEventListener('click', function () {
+        var sel = pages.filter(function (p) { return p.selected; });
+        if (!sel.length) { setStatus('Select at least one page first (click its thumbnail), then extract.', true); return; }
+        runBuild(sel, 'extracted-pages.pdf', opts.compress, 'Done! Extracted ' + sel.length + ' page' + (sel.length === 1 ? '' : 's') + '.');
+    });
+    document.getElementById('splitBtn').addEventListener('click', async function () {
+        if (busy || !pages.length) { if (!pages.length) setStatus('Add a file first.', true); return; }
+        busy = true;
+        setStatus('Splitting into separate PDFs… your browser may ask to allow multiple downloads.');
+        for (var i = 0; i < pages.length; i++) {
+            try {
+                var bytes = await buildPdf([pages[i]], opts.compress);
+                download(bytes, 'page-' + (i + 1) + '.pdf');
+            } catch (e) { /* continue with the rest */ }
+            await new Promise(function (r) { setTimeout(r, 450); });
+        }
+        setStatus('Done! ' + pages.length + ' separate PDFs downloaded.');
+        busy = false;
+    });
+    document.getElementById('pngBtn').addEventListener('click', async function () {
+        if (busy) return;
+        var sel = pages.filter(function (p) { return p.selected; });
+        var subset = sel.length ? sel : pages.slice();
+        if (!subset.length) { setStatus('Add a file first.', true); return; }
+        busy = true;
+        setStatus('Exporting pages as PNG images…');
+        var done = 0;
+        for (var i = 0; i < subset.length; i++) {
+            var p = subset[i];
+            var src = sources[p.srcId];
+            setProgress((i / subset.length) * 100);
+            try {
+                if (src.kind === 'image') {
+                    download(src.imgBytes, 'page-' + (pages.indexOf(p) + 1) + '.png', 'image/png');
+                } else if (src.jsDoc) {
+                    var page = await src.jsDoc.getPage(p.pageIndex + 1);
+                    var rot = (page.rotate + p.rotation) % 360;
+                    var vp = page.getViewport({ scale: 2, rotation: rot });
+                    var canvas = document.createElement('canvas');
+                    canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+                    var ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                    var blob = await new Promise(function (r) { canvas.toBlob(r, 'image/png'); });
+                    var ab = await blob.arrayBuffer();
+                    download(new Uint8Array(ab), 'page-' + (pages.indexOf(p) + 1) + '.png', 'image/png');
+                }
+                done++;
+            } catch (e) { /* skip failed page */ }
+            await new Promise(function (r) { setTimeout(r, 350); });
+        }
+        setProgress(null);
+        setStatus('Done! Exported ' + done + ' PNG image' + (done === 1 ? '' : 's') + (sel.length ? ' (selected pages).' : '.'));
+        busy = false;
+    });
+
+    // Warm up the libraries so the first real click is fast
+    ensureLibs();
+})();
+
+</script>
+
+
+<script>
+function toggleMenu(){
+    const menu = document.getElementById('mobileMenu');
+    const btn = document.getElementById('hamburger');
+    if(menu) menu.classList.toggle('open');
+    if(btn) btn.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>
