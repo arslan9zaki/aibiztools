@@ -874,6 +874,10 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         <button class="fmt-chip"        data-fmt="uk"        onclick="selectFormat('uk')">🇬🇧 United Kingdom</button>
         <button class="fmt-chip"        data-fmt="uae"       onclick="selectFormat('uae')">🇦🇪 UAE</button>
         <button class="fmt-chip"        data-fmt="ats"       onclick="selectFormat('ats')">🤖 ATS</button>
+        <button class="fmt-chip"        data-fmt="modern"    onclick="selectFormat('modern')">✨ Modern Split</button>
+        <button class="fmt-chip"        data-fmt="executive" onclick="selectFormat('executive')">👔 Executive</button>
+        <button class="fmt-chip"        data-fmt="creative"  onclick="selectFormat('creative')">🎨 Creative</button>
+        <button class="fmt-chip"        data-fmt="monochrome" onclick="selectFormat('monochrome')">⬛ Mono Minimal</button>
       </div>
     </div>
 
@@ -1106,6 +1110,10 @@ function updateFormatFields(){
     uk:        ["fieldHobbies","fieldRefs"],
     uae:       ["fieldDOB","fieldGender","fieldNationality","fieldMarital","fieldVisa"],
     ats:       [],
+    modern:    [],
+    executive: [],
+    creative:  [],
+    monochrome: [],
   };
   const show = showMap[fmt] || [];
   allFields.forEach(id => document.getElementById(id).style.display = "none");
@@ -1114,7 +1122,7 @@ function updateFormatFields(){
 
   // Photo note
   const noPhotoFmts = ["canada","uk","australia"];
-  const yesPhotoFmts = ["europe","china","uae"];
+  const yesPhotoFmts = ["europe","china","uae","modern","creative"];
   const note = document.getElementById("photoNote");
   if(noPhotoFmts.includes(fmt)){
     note.textContent = "⚠ Photo not recommended in this format";
@@ -1323,6 +1331,10 @@ function generateResume(){
     uk:        renderUK,
     uae:       renderUAE,
     ats:       renderATS,
+    modern:    renderModern,
+    executive: renderExecutive,
+    creative:  renderCreative,
+    monochrome: renderMonochrome,
   };
   document.getElementById("resumePreview").innerHTML =
     (renderers[selectedFormat] || renderStandard)(d);
@@ -1460,6 +1472,140 @@ function renderATS(d){
     ${d.languages.length?`${sectionHead("Languages",A)}<p style="font-size:14px;line-height:1.7;color:#1f2937;">${d.languages.map(esc).join(", ")}</p></div>`:""}
   </div>`;
 }
+
+/* ─────────────────────────────────────────
+   ✨ MODERN SPLIT — two-column split with a
+   dark sidebar (top-selling Etsy style):
+   photo, contact, skills, languages in the
+   sidebar; story in the main column
+───────────────────────────────────────── */
+function renderModern(d){
+  const A = "#2563eb", SIDE = "#0f172a";
+  const avatar = d.profileImage
+    ? `<img src="${d.profileImage}" alt="Profile" style="width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.85);display:block;margin:0 auto;">`
+    : `<div style="width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;margin:0 auto;font-family:'Playfair Display',serif;">${(d.name||"?")[0].toUpperCase()}</div>`;
+  const sideHead = t => `<h2 style="font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:#93c5fd;border-bottom:1px solid rgba(147,197,253,.35);padding-bottom:6px;margin:24px 0 11px;font-weight:700;">${t}</h2>`;
+  const mainHead = t => `<h2 style="font-family:'Playfair Display',serif;font-size:16px;color:${A};border-bottom:1.5px solid #bfdbfe;padding-bottom:5px;margin:24px 0 13px;text-transform:uppercase;letter-spacing:.6px;">${t}</h2>`;
+  const contact = [d.email?`✉ ${esc(d.email)}`:"", d.phone?`📞 ${esc(d.phone)}`:"", d.location?`📍 ${esc(d.location)}`:"", d.linkedin?`🔗 ${esc(d.linkedin)}`:"", d.portfolio?`🌐 ${esc(d.portfolio)}`:""]
+    .filter(Boolean).map(x=>`<div style="font-size:12.5px;color:#e2e8f0;margin-bottom:7px;word-break:break-word;">${x}</div>`).join("");
+  const chip = (txt, bg, col, bd) => `<span style="display:inline-block;background:${bg};color:${col};border:1px solid ${bd};padding:4px 11px;border-radius:20px;font-size:12px;margin:0 5px 7px 0;">${esc(txt)}</span>`;
+  const skillChips = d.skills.map(s=>chip(s,"rgba(59,130,246,.22)","#bfdbfe","rgba(147,197,253,.4)")).join("");
+  const langChips  = d.languages.map(l=>chip(l,"rgba(124,58,237,.25)","#ddd6fe","rgba(167,139,250,.45)")).join("");
+  const expHTML = buildExpSection(d, A), eduHTML = buildEduSection(d, A), certHTML = buildCertSection(d, A);
+
+  return `<div class="resume" style="padding:0;overflow:hidden;">
+    <div style="display:flex;align-items:stretch;">
+      <div style="width:248px;flex-shrink:0;background:${SIDE};padding:38px 25px 44px;">
+        ${avatar}
+        ${contact?`${sideHead("Contact")}${contact}`:""}
+        ${skillChips?`${sideHead("Skills")}<div>${skillChips}</div>`:""}
+        ${langChips?`${sideHead("Languages")}<div>${langChips}</div>`:""}
+      </div>
+      <div style="flex:1;min-width:0;padding:36px 34px 42px;">
+        <h1 style="font-size:29px;margin:0;line-height:1.15;color:#0f172a;">${esc(d.name)||"Your Name"}</h1>
+        ${d.title?`<div style="color:${A};font-size:16px;font-weight:600;margin:5px 0 4px;">${esc(d.title)}</div>`:""}
+        ${d.summary?`${mainHead("Professional Summary")}<p style="font-size:14px;line-height:1.7;color:#374151;margin:0;">${safe(d.summary)}</p>`:""}
+        ${expHTML?`${mainHead("Experience")}${expHTML}`:""}
+        ${eduHTML?`${mainHead("Education")}${eduHTML}`:""}
+        ${certHTML?`${mainHead("Certifications")}${certHTML}`:""}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   👔 EXECUTIVE SERIF — centred serif name,
+   charcoal + gold (senior / finance style)
+───────────────────────────────────────── */
+function renderExecutive(d){
+  const A = "#b45309", INK = "#1c1917";
+  const avatar = d.profileImage
+    ? `<img src="${d.profileImage}" alt="Profile" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:2.5px solid ${A};display:block;margin:0 auto 14px;">`
+    : "";
+  const head = t => `<h2 style="font-family:'Playfair Display',serif;font-size:15px;color:${A};text-transform:uppercase;letter-spacing:2.5px;text-align:center;margin:28px 0 6px;font-weight:700;">${t}</h2><div style="width:54px;height:2px;background:${A};margin:0 auto 15px;"></div>`;
+  const expHTML = buildExpSection(d, A), eduHTML = buildEduSection(d, A), certHTML = buildCertSection(d, A);
+
+  return `<div class="resume" style="color:${INK};">
+    <div style="text-align:center;padding-bottom:20px;border-bottom:4px double ${A};margin-bottom:6px;">
+      ${avatar}
+      <h1 style="font-family:'Playfair Display',serif;font-size:33px;margin:0;letter-spacing:1.2px;color:${INK};">${esc(d.name)||"Your Name"}</h1>
+      ${d.title?`<div style="font-size:13.5px;letter-spacing:2.6px;text-transform:uppercase;color:${A};font-weight:600;margin-top:7px;">${esc(d.title)}</div>`:""}
+      <div style="margin-top:11px;font-size:12.5px;color:#57534e;">${buildContactRow(d,"#57534e")}</div>
+    </div>
+    ${d.summary?`${head("Professional Summary")}<p style="font-size:14px;line-height:1.75;color:#292524;margin:0;text-align:justify;">${safe(d.summary)}</p>`:""}
+    ${expHTML?`${head("Professional Experience")}${expHTML}`:""}
+    ${eduHTML?`${head("Education")}${eduHTML}`:""}
+    ${certHTML?`${head("Certifications")}${certHTML}`:""}
+    ${d.skills.length?`${head("Core Competencies")}<p style="font-size:13.5px;line-height:1.9;color:#292524;text-align:center;margin:0;">${d.skills.map(esc).join(" &nbsp;·&nbsp; ")}</p>`:""}
+    ${d.languages.length?`${head("Languages")}<p style="font-size:13.5px;color:#292524;text-align:center;margin:0;">${d.languages.map(esc).join(" &nbsp;·&nbsp; ")}</p>`:""}
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   🎨 CREATIVE GRADIENT — gradient header
+   band + two-column body (marketing,
+   design and tech style)
+───────────────────────────────────────── */
+function renderCreative(d){
+  const A = "#7c3aed", GRAD = "linear-gradient(135deg,#2563eb,#7c3aed)";
+  const avatar = d.profileImage
+    ? `<img src="${d.profileImage}" alt="Profile" style="width:94px;height:94px;border-radius:50%;object-fit:cover;border:3px solid #fff;flex-shrink:0;">`
+    : `<div style="width:94px;height:94px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid #fff;color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Playfair Display',serif;">${(d.name||"?")[0].toUpperCase()}</div>`;
+  const contact = [d.email?`✉ ${esc(d.email)}`:"", d.phone?`📞 ${esc(d.phone)}`:"", d.location?`📍 ${esc(d.location)}`:"", d.linkedin?`🔗 ${esc(d.linkedin)}`:"", d.portfolio?`🌐 ${esc(d.portfolio)}`:""]
+    .filter(Boolean).map(x=>`<span style="margin-right:14px;">${x}</span>`).join("");
+  const head = t => `<h2 style="font-family:'Playfair Display',serif;font-size:15.5px;color:${A};border-bottom:1.5px solid #ddd6fe;padding-bottom:5px;margin:22px 0 12px;text-transform:uppercase;letter-spacing:.6px;">${t}</h2>`;
+  const pill = s => `<span style="display:inline-block;background:${GRAD};color:#fff;padding:5px 13px;border-radius:20px;font-size:12.5px;font-weight:500;margin:0 5px 8px 0;">${esc(s)}</span>`;
+  const expHTML = buildExpSection(d, A), eduHTML = buildEduSection(d, A), certHTML = buildCertSection(d, A);
+
+  return `<div class="resume" style="padding:0;overflow:hidden;">
+    <div style="background:${GRAD};padding:32px 40px;display:flex;align-items:center;gap:24px;">
+      ${avatar}
+      <div style="min-width:0;">
+        <h1 style="color:#fff;font-size:29px;margin:0;line-height:1.15;">${esc(d.name)||"Your Name"}</h1>
+        ${d.title?`<div style="color:#dbeafe;font-size:15.5px;font-weight:600;margin-top:4px;">${esc(d.title)}</div>`:""}
+        ${contact?`<div style="color:#e0e7ff;font-size:12.5px;margin-top:9px;">${contact}</div>`:""}
+      </div>
+    </div>
+    <div style="display:flex;gap:30px;padding:26px 40px 40px;">
+      <div style="flex:1.55;min-width:0;">
+        ${d.summary?`${head("Profile")}<p style="font-size:14px;line-height:1.7;color:#374151;margin:0;">${safe(d.summary)}</p>`:""}
+        ${expHTML?`${head("Experience")}${expHTML}`:""}
+      </div>
+      <div style="flex:1;min-width:0;">
+        ${d.skills.length?`${head("Skills")}<div>${d.skills.map(pill).join("")}</div>`:""}
+        ${eduHTML?`${head("Education")}${eduHTML}`:""}
+        ${certHTML?`${head("Certifications")}${certHTML}`:""}
+        ${d.languages.length?`${head("Languages")}<p style="font-size:13.5px;line-height:1.8;color:#374151;margin:0;">${d.languages.map(esc).join(" · ")}</p>`:""}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────────────────────
+   ⬛ MONO MINIMAL — black & grey minimalist
+   one-column (evergreen best-seller style)
+───────────────────────────────────────── */
+function renderMonochrome(d){
+  const A = "#111827";
+  const head = t => `<h2 style="font-size:13px;letter-spacing:2.2px;text-transform:uppercase;color:#111827;border-bottom:2px solid #111827;padding-bottom:5px;margin:25px 0 12px;font-weight:700;">${t}</h2>`;
+  const chipSq = s => `<span style="display:inline-block;background:#111827;color:#fff;padding:5px 12px;border-radius:3px;font-size:12.5px;font-weight:500;margin:0 6px 8px 0;">${esc(s)}</span>`;
+  const expHTML = buildExpSection(d, A), eduHTML = buildEduSection(d, A), certHTML = buildCertSection(d, A);
+
+  return `<div class="resume" style="color:#111827;">
+    <div style="border-bottom:3px solid #111827;padding-bottom:16px;margin-bottom:4px;">
+      <h1 style="font-size:32px;font-weight:800;margin:0;letter-spacing:.2px;">${esc(d.name)||"Your Name"}</h1>
+      ${d.title?`<div style="font-size:13px;letter-spacing:2.4px;text-transform:uppercase;color:#4b5563;font-weight:600;margin-top:6px;">${esc(d.title)}</div>`:""}
+      <div style="margin-top:10px;font-size:12.5px;color:#4b5563;">${buildContactRow(d,"#4b5563")}</div>
+    </div>
+    ${d.summary?`${head("Summary")}<p style="font-size:14px;line-height:1.7;color:#1f2937;margin:0;">${safe(d.summary)}</p>`:""}
+    ${d.skills.length?`${head("Skills")}<div>${d.skills.map(chipSq).join("")}</div>`:""}
+    ${expHTML?`${head("Experience")}${expHTML}`:""}
+    ${eduHTML?`${head("Education")}${eduHTML}`:""}
+    ${certHTML?`${head("Certifications")}${certHTML}`:""}
+    ${d.languages.length?`${head("Languages")}<p style="font-size:13.5px;color:#1f2937;margin:0;">${d.languages.map(esc).join(" · ")}</p>`:""}
+  </div>`;
+}
+
 
 function renderCanada(d){
   const A = "#cc0000";
