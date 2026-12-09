@@ -395,6 +395,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 .ed-overlay text{cursor:move;user-select:none;-webkit-user-select:none}
 .ed-selbox{fill:rgba(59,130,246,.07);stroke:#3b82f6;stroke-width:1.5;stroke-dasharray:5 4;pointer-events:none}
 .ed-pagenum{color:#94a3b8;font-size:13px;margin-top:8px}
+.ed-hint{color:#94a3b8;font-size:12.5px;text-align:center;margin:10px auto 0;max-width:860px}
 
 </style>
 
@@ -448,7 +449,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 
     <div class="toolbar ed-toolbar" id="edToolbar" style="display:none">
         <div class="ed-row">
-            <button class="btn btn-ghost btn-sm ed-tool active" data-tool="select">🖱 Select</button>
+            <button class="btn btn-ghost btn-sm ed-tool active" data-tool="select">🖱 Select / Edit Text</button>
             <button class="btn btn-ghost btn-sm ed-tool" data-tool="text">🔤 Add Text</button>
             <button class="btn btn-ghost btn-sm" id="edImageBtn">🖼 Add Image</button>
             <button class="btn btn-ghost btn-sm ed-tool" data-tool="draw">✏️ Draw</button>
@@ -463,8 +464,11 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             <label><input type="checkbox" id="edFill"> Fill shapes</label>
             <input class="act-input" id="edText" type="text" placeholder="Selected text — type to edit it" maxlength="120">
             <button class="btn btn-ghost btn-sm" id="edDelete">🗑 Delete selected</button>
+            <button class="btn btn-ghost btn-sm" id="edUndo" disabled>↩ Undo</button>
+            <button class="btn btn-ghost btn-sm" id="edRedo" disabled>↪ Redo</button>
         </div>
     </div>
+    <p class="ed-hint" id="edHint" style="display:none">Tip: In Select mode, click any existing text to edit it. Shortcuts: Ctrl+V paste · Ctrl+Z undo · Ctrl+Y redo · Delete removes · Arrow keys nudge.</p>
 
     <div id="edStage"></div>
 
@@ -492,7 +496,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     var dropZone = $('#dropZone'), fileInput = $('#fileInput'), stage = $('#edStage'),
         toolbar = $('#edToolbar'), actions = $('#edActions'), statusEl = $('#edStatus'),
         colorIn = $('#edColor'), sizeIn = $('#edSize'), boldIn = $('#edBold'),
-        fillIn = $('#edFill'), textIn = $('#edText');
+        fillIn = $('#edFill'), textIn = $('#edText'),
+        undoBtn = $('#edUndo'), redoBtn = $('#edRedo'), hintEl = $('#edHint');
 
     // ---------- libraries (cdnjs first, unpkg fallback) ----------
     var libsPromise = null;
@@ -515,8 +520,33 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 
     // ---------- state ----------
     var pdfDoc = null, rawBytes = null, fileName = 'document.pdf';
-    var pages = [];           // {w, h, svg, selBox}
+    var pages = [];           // {w, h, svg, selBox, lines:[{x,y,w,h,text,fontSize,bold,consumed}]}
     var tool = 'select', selected = null, activePage = 0, drag = null;
+
+    // ---------- undo / redo history (snapshots of every page's svg.innerHTML) ----------
+    var snapshots = [], hIndex = -1;
+    function snapshotAll() { return pages.map(function (p) { return p.svg.innerHTML; }); }
+    function updateHistoryButtons() {
+        if (undoBtn) undoBtn.disabled = !(hIndex > 0);
+        if (redoBtn) redoBtn.disabled = !(hIndex < snapshots.length - 1);
+    }
+    function pushHistory() {
+        snapshots = snapshots.slice(0, hIndex + 1);
+        snapshots.push(snapshotAll());
+        while (snapshots.length > 60) snapshots.shift();
+        hIndex = snapshots.length - 1;
+        updateHistoryButtons();
+    }
+    function restoreSnap(snap) {
+        pages.forEach(function (p, i) {
+            p.svg.innerHTML = snap[i] != null ? snap[i] : '';
+            p.selBox = p.svg.querySelector('.ed-selbox');
+        });
+        select(null);
+        pages.forEach(function (p) { if (p.selBox) p.selBox.style.display = 'none'; });
+    }
+    function undo() { if (hIndex <= 0) return; hIndex--; restoreSnap(snapshots[hIndex]); updateHistoryButtons(); }
+    function redo() { if (hIndex >= snapshots.length - 1) return; hIndex++; restoreSnap(snapshots[hIndex]); updateHistoryButtons(); }
 
     function strokeWidth() { return Math.max(0.75, (+sizeIn.value) / 10); }
 
@@ -539,10 +569,48 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             dropZone.style.display = 'none';
             toolbar.style.display = 'flex';
             actions.style.display = 'block';
-            setStatus('Your PDF is open. Pick a tool above, then click on a page to add text, drawings or shapes. Drag anything to move it.', 'info');
+            if (hintEl) hintEl.style.display = 'block';
+            setStatus('Your PDF is open. In Select mode, click any existing text on a page to edit it — or pick a tool above to add text, drawings and shapes. Shortcuts: Ctrl+V paste, Ctrl+Z undo, Ctrl+Y redo, Delete removes the selection.', 'info');
         } catch (e) {
             setStatus('Sorry — that PDF could not be opened. ' + (e && e.message ? e.message : ''), 'error');
         }
+    }
+
+    // Group pdf.js text items into lines (same baseline), in SVG coords (top-left origin).
+    function buildLines(tc, pageH) {
+        var raw = [];
+        (tc.items || []).forEach(function (it) {
+            if (!it.str || !it.str.trim()) return;
+            var tm = it.transform || [1, 0, 0, 1, 0, 0];
+            var fs = Math.hypot(tm[2], tm[3]) || 12;
+            raw.push({
+                x: tm[4], base: tm[5], fs: fs,
+                w: (it.width || 0),   // pdf.js 3.11 reports item.width already in points
+                text: it.str, bold: /bold/i.test(it.fontName || '')
+            });
+        });
+        var lines = [];
+        raw.forEach(function (r) {
+            var line = null;
+            for (var i = 0; i < lines.length; i++) { if (Math.abs(lines[i].base - r.base) <= 2) { line = lines[i]; break; } }
+            if (!line) { line = { base: r.base, items: [] }; lines.push(line); }
+            line.items.push(r);
+        });
+        return lines.map(function (line) {
+            line.items.sort(function (a, b) { return a.x - b.x; });
+            var text = '', endX = null, fs = 0, x0 = line.items[0].x;
+            line.items.forEach(function (r) {
+                if (endX !== null && r.x - endX > r.fs * 0.3) text += ' ';
+                text += r.text;
+                endX = r.x + r.w;
+                if (r.fs > fs) fs = r.fs;
+            });
+            var first = line.items[0];
+            return {
+                x: x0, y: pageH - line.base - fs, w: Math.max(0, (endX || x0) - x0), h: fs * 1.25,
+                base: pageH - line.base, text: text, fontSize: fs, bold: first.bold, consumed: false
+            };
+        }).filter(function (l) { return l.text.trim().length > 0; });
     }
 
     async function renderAll() {
@@ -560,6 +628,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             var ctx = canvas.getContext('2d');
             ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            var lines = [];
+            try { lines = buildLines(await page.getTextContent(), h); } catch (e) { lines = []; }
             var svg = el('svg', { 'class': 'ed-overlay', viewBox: '0 0 ' + w + ' ' + h, preserveAspectRatio: 'none' });
             svg.dataset.page = String(i - 1);
             var selBox = el('rect', { 'class': 'ed-selbox', style: 'display:none' });
@@ -568,9 +638,10 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             var num = document.createElement('div'); num.className = 'ed-pagenum'; num.textContent = 'Page ' + i + ' of ' + pdfDoc.numPages;
             wrap.appendChild(sheet); wrap.appendChild(num);
             stage.appendChild(wrap);
-            pages.push({ w: w, h: h, svg: svg, selBox: selBox });
+            pages.push({ w: w, h: h, svg: svg, selBox: selBox, lines: lines });
             attachHandlers(svg, i - 1);
         }
+        snapshots = [snapshotAll()]; hIndex = 0; updateHistoryButtons();
     }
 
     // ---------- coordinates ----------
@@ -604,18 +675,71 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 
     // ---------- element factories ----------
     function baseAttrs(type) { return { 'data-type': type }; }
-    function addText(svg, pt) {
+    function makeTextEl(x, baselineY, text, fontSize, fill, bold) {
         var t = el('text', baseAttrs('text'));
-        t.setAttribute('x', pt.x); t.setAttribute('y', pt.y);
-        t.setAttribute('font-size', sizeIn.value);
-        t.setAttribute('fill', colorIn.value);
+        t.setAttribute('x', x); t.setAttribute('y', baselineY);
+        t.setAttribute('font-size', fontSize);
+        t.setAttribute('fill', fill);
         t.setAttribute('font-family', 'Helvetica, Arial, sans-serif');
-        t.setAttribute('font-weight', boldIn.checked ? '700' : '400');
-        t.textContent = 'Your text';
+        t.setAttribute('font-weight', bold ? '700' : '400');
+        t.textContent = text;
+        return t;
+    }
+    function addText(svg, pt) {
+        var t = makeTextEl(pt.x, pt.y, 'Your text', sizeIn.value, colorIn.value, boldIn.checked);
         svg.insertBefore(t, svg.querySelector('.ed-selbox'));
         select(t, svg);
+        pushHistory();
         textIn.focus(); textIn.select();
         setTool('select');
+    }
+
+    // ---------- edit existing text ----------
+    // Sample the page background just outside the text bbox so the whiteout blends in.
+    function sampleBg(svg, pg, line) {
+        try {
+            var canvas = svg.parentNode.querySelector('canvas');
+            if (!canvas) return '#ffffff';
+            var ctx = canvas.getContext('2d');
+            var sx = canvas.width / pg.w, sy = canvas.height / pg.h;
+            var pts = [[line.x - 3, line.y - 3], [line.x + line.w + 3, line.y - 3],
+                       [line.x - 3, line.y + line.h + 3], [line.x + line.w + 3, line.y + line.h + 3]];
+            var r = 0, g = 0, b = 0, n = 0;
+            pts.forEach(function (p) {
+                var px = Math.round(p[0] * sx), py = Math.round(p[1] * sy);
+                if (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) return;
+                var d = ctx.getImageData(px, py, 1, 1).data;
+                r += d[0]; g += d[1]; b += d[2]; n++;
+            });
+            if (!n) return '#ffffff';
+            function h2(v) { v = Math.round(v).toString(16); return v.length < 2 ? '0' + v : v; }
+            return '#' + h2(r / n) + h2(g / n) + h2(b / n);
+        } catch (e) { return '#ffffff'; }
+    }
+    // Click on original PDF text (select mode): cover it with a whiteout and drop in an
+    // editable copy of the same text. Returns true when a line was hit.
+    function editExistingText(svg, idx, pt) {
+        var pg = pages[idx];
+        if (!pg || !pg.lines) return false;
+        for (var i = 0; i < pg.lines.length; i++) {
+            var line = pg.lines[i];
+            if (line.consumed) continue;
+            if (pt.x < line.x - 2 || pt.x > line.x + line.w + 2 || pt.y < line.y - 2 || pt.y > line.y + line.h + 2) continue;
+            line.consumed = true;
+            var wo = el('rect', baseAttrs('whiteout'));
+            wo.setAttribute('x', line.x - 1); wo.setAttribute('y', line.y - 1);
+            wo.setAttribute('width', line.w + 2); wo.setAttribute('height', line.h + 2);
+            wo.setAttribute('fill', sampleBg(svg, pg, line));
+            svg.insertBefore(wo, pg.selBox);
+            var t = makeTextEl(line.x, line.base, line.text, Math.round(line.fontSize * 10) / 10, '#111827', line.bold);
+            svg.insertBefore(t, wo.nextSibling);
+            select(t, svg);
+            pushHistory();
+            textIn.focus(); textIn.select();
+            setStatus('Editing that line of text — type in the text box above to change it. The original is covered underneath and the new text replaces it in the download.', 'info');
+            return true;
+        }
+        return false;
     }
     function addShape(svg, kind, pt) {
         var a = baseAttrs(kind);
@@ -661,9 +785,9 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 select(target, svg);
                 var o = { x: parseFloat(target.getAttribute('x') || target.getAttribute('cx') || target.getAttribute('x1') || 0),
                           y: parseFloat(target.getAttribute('y') || target.getAttribute('cy') || target.getAttribute('y1') || 0) };
-                drag = { mode: 'move', el: target, start: pt, orig: snapshot(target) };
+                drag = { mode: 'move', el: target, start: pt, orig: snapshot(target), moved: false };
                 svg.setPointerCapture(e.pointerId);
-            } else { select(null); }
+            } else if (!editExistingText(svg, idx, pt)) { select(null); }
         });
         svg.addEventListener('pointermove', function (e) {
             if (!drag) return;
@@ -679,6 +803,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 else { s.setAttribute('x2', pt.x); s.setAttribute('y2', pt.y); }
                 select(s, svg);
             } else if (drag.mode === 'move') {
+                drag.moved = true;
                 applyMove(drag.el, drag.orig, pt.x - drag.start.x, pt.y - drag.start.y);
                 select(drag.el, svg);
             }
@@ -689,8 +814,9 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 var tiny = (s.dataset.type === 'rect' && (+s.getAttribute('width') < 3 || +s.getAttribute('height') < 3)) ||
                            (s.dataset.type === 'ellipse' && (+s.getAttribute('rx') < 2 || +s.getAttribute('ry') < 2)) ||
                            (s.dataset.type === 'line' && Math.hypot(+s.getAttribute('x2') - +s.getAttribute('x1'), +s.getAttribute('y2') - +s.getAttribute('y1')) < 3);
-                if (tiny) { s.remove(); select(null); }
-            }
+                if (tiny) { s.remove(); select(null); } else { pushHistory(); }
+            } else if (drag && drag.mode === 'draw') { pushHistory(); }
+            else if (drag && drag.mode === 'move' && drag.moved) { pushHistory(); }
             drag = null;
         }
         svg.addEventListener('pointerup', endDrag);
@@ -716,40 +842,46 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         document.querySelectorAll('.ed-tool').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === name); });
     }
     document.querySelectorAll('.ed-tool').forEach(function (b) { b.addEventListener('click', function () { setTool(b.dataset.tool); }); });
+    function insertImageData(dataUrl) {
+        if (!pages.length) return;
+        var img = new Image();
+        img.onload = function () {
+            var pg = pages[activePage] || pages[0];
+            var wdt = pg.w * 0.35, hgt = wdt * (img.naturalHeight / img.naturalWidth);
+            var im = el('image', baseAttrs('image'));
+            im.setAttribute('href', dataUrl);
+            im.setAttribute('x', (pg.w - wdt) / 2); im.setAttribute('y', (pg.h - hgt) / 2);
+            im.setAttribute('width', wdt); im.setAttribute('height', hgt);
+            im.dataset.aspect = String(img.naturalHeight / img.naturalWidth);
+            pg.svg.insertBefore(im, pg.selBox);
+            select(im, pg.svg);
+            pushHistory();
+            setTool('select');
+            setStatus('Image added to page ' + ((activePage || 0) + 1) + '. Drag it to move it; use the Size slider to resize it.', 'info');
+        };
+        img.src = dataUrl;
+    }
     $('#edImageBtn').addEventListener('click', function () { $('#edImageInput').click(); });
     $('#edImageInput').addEventListener('change', function () {
         var f = this.files[0]; this.value = '';
         if (!f || !pages.length) return;
         var reader = new FileReader();
-        reader.onload = function () {
-            var img = new Image();
-            img.onload = function () {
-                var pg = pages[activePage] || pages[0];
-                var wdt = pg.w * 0.35, hgt = wdt * (img.naturalHeight / img.naturalWidth);
-                var im = el('image', baseAttrs('image'));
-                im.setAttribute('href', reader.result);
-                im.setAttribute('x', (pg.w - wdt) / 2); im.setAttribute('y', (pg.h - hgt) / 2);
-                im.setAttribute('width', wdt); im.setAttribute('height', hgt);
-                im.dataset.aspect = String(img.naturalHeight / img.naturalWidth);
-                pg.svg.insertBefore(im, pg.selBox);
-                select(im, pg.svg);
-                setTool('select');
-                setStatus('Image added to page ' + ((activePage || 0) + 1) + '. Drag it to move it; use the Size slider to resize it.', 'info');
-            };
-            img.src = reader.result;
-        };
+        reader.onload = function () { insertImageData(reader.result); };
         reader.readAsDataURL(f);
     });
     textIn.addEventListener('input', function () { if (selected && selected.dataset.type === 'text') { selected.textContent = textIn.value; select(selected); } });
-    boldIn.addEventListener('change', function () { if (selected && selected.dataset.type === 'text') selected.setAttribute('font-weight', boldIn.checked ? '700' : '400'); });
+    textIn.addEventListener('change', function () { if (selected && selected.dataset.type === 'text') pushHistory(); });
+    boldIn.addEventListener('change', function () { if (selected && selected.dataset.type === 'text') { selected.setAttribute('font-weight', boldIn.checked ? '700' : '400'); pushHistory(); } });
     colorIn.addEventListener('input', function () {
         if (!selected) return;
         var t = selected.dataset.type;
         if (t === 'text') selected.setAttribute('fill', colorIn.value);
         else if (t !== 'image') selected.setAttribute('stroke', colorIn.value);
     });
+    colorIn.addEventListener('change', function () { if (selected) pushHistory(); });
+    sizeIn.addEventListener('change', function () { if (selected) pushHistory(); });
     fillIn.addEventListener('change', function () {
-        if (selected && (selected.dataset.type === 'rect' || selected.dataset.type === 'ellipse')) selected.setAttribute('fill', fillIn.checked ? colorIn.value : 'none');
+        if (selected && (selected.dataset.type === 'rect' || selected.dataset.type === 'ellipse')) { selected.setAttribute('fill', fillIn.checked ? colorIn.value : 'none'); pushHistory(); }
     });
     sizeIn.addEventListener('input', function () {
         if (!selected) return;
@@ -762,11 +894,98 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             select(selected);
         } else { selected.setAttribute('stroke-width', Math.max(0.75, v / 10)); }
     });
-    $('#edDelete').addEventListener('click', function () { if (selected) { selected.remove(); select(null); setStatus('Removed.', 'info'); } });
+    function deleteSelected() {
+        if (!selected) return;
+        var s = selected;
+        select(null);
+        s.remove();
+        pushHistory();
+        setStatus('Removed.', 'info');
+    }
+    $('#edDelete').addEventListener('click', deleteSelected);
+    if (undoBtn) undoBtn.addEventListener('click', undo);
+    if (redoBtn) redoBtn.addEventListener('click', redo);
     $('#edReset').addEventListener('click', function () {
         pdfDoc = null; rawBytes = null; pages = []; selected = null; stage.innerHTML = '';
+        snapshots = []; hIndex = -1; updateHistoryButtons();
         toolbar.style.display = 'none'; actions.style.display = 'none'; dropZone.style.display = 'block';
+        if (hintEl) hintEl.style.display = 'none';
         setStatus('');
+    });
+
+    // ---------- keyboard shortcuts & paste ----------
+    function isTypingTarget(t) {
+        return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    }
+    var nudgeTimer = null;
+    document.addEventListener('keydown', function (e) {
+        if (isTypingTarget(e.target)) {
+            if (e.key === 'Escape') e.target.blur();
+            return;
+        }
+        var mod = e.ctrlKey || e.metaKey;
+        if (mod && (e.key === 'z' || e.key === 'Z')) {
+            e.preventDefault();
+            if (e.shiftKey) redo(); else undo();
+            return;
+        }
+        if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
+        if (mod && (e.key === 'd' || e.key === 'D')) {
+            e.preventDefault();
+            if (selected) {
+                var host = selected.ownerSVGElement;
+                var clone = selected.cloneNode(true);
+                applyMove(clone, snapshot(clone), 8, 8);
+                host.insertBefore(clone, host.querySelector('.ed-selbox'));
+                select(clone, host);
+                pushHistory();
+                setStatus('Duplicated.', 'info');
+            }
+            return;
+        }
+        if (!selected) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); return; }
+        if (e.key === 'Escape') { select(null); return; }
+        if (e.key.indexOf('Arrow') === 0) {
+            e.preventDefault();
+            var step = e.shiftKey ? 10 : 1;
+            var dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+            var dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+            if (!dx && !dy) return;
+            applyMove(selected, snapshot(selected), dx, dy);
+            select(selected);
+            if (nudgeTimer) clearTimeout(nudgeTimer);
+            nudgeTimer = setTimeout(function () { nudgeTimer = null; pushHistory(); }, 400);
+        }
+    });
+    document.addEventListener('paste', function (e) {
+        if (isTypingTarget(e.target) || !pages.length) return;
+        var cd = e.clipboardData;
+        if (!cd) return;
+        var items = cd.items || [];
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.indexOf('image/') === 0) {
+                var f = items[i].getAsFile();
+                if (!f) continue;
+                e.preventDefault();
+                var reader = new FileReader();
+                reader.onload = function () { insertImageData(reader.result); };
+                reader.readAsDataURL(f);
+                return;
+            }
+        }
+        var text = '';
+        try { text = cd.getData('text/plain') || ''; } catch (err) { text = ''; }
+        if (text) {
+            e.preventDefault();
+            var pg = pages[0];
+            var t = makeTextEl(pg.w / 2, pg.h / 2, text, sizeIn.value, colorIn.value, boldIn.checked);
+            pg.svg.insertBefore(t, pg.selBox);
+            select(t, pg.svg);
+            pushHistory();
+            setTool('select');
+            setStatus('Pasted text added to page 1. Drag it where you want it.', 'info');
+        }
     });
 
     // ---------- export ----------
@@ -810,6 +1029,13 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                         page.drawSvgPath(n.getAttribute('d'), {
                             x: parseFloat(n.dataset.tx || 0), y: H - parseFloat(n.dataset.ty || 0),
                             borderColor: PDFLib.rgb(pc.r, pc.g, pc.b), borderWidth: parseFloat(n.getAttribute('stroke-width') || 2)
+                        });
+                    } else if (t === 'whiteout') {
+                        var wc = hexRgb(n.getAttribute('fill') || '#ffffff');
+                        page.drawRectangle({
+                            x: parseFloat(n.getAttribute('x')), y: H - parseFloat(n.getAttribute('y')) - parseFloat(n.getAttribute('height')),
+                            width: parseFloat(n.getAttribute('width')), height: parseFloat(n.getAttribute('height')),
+                            color: PDFLib.rgb(wc.r, wc.g, wc.b)
                         });
                     } else if (t === 'rect') {
                         var rc = hexRgb(n.getAttribute('stroke') || '#111827');
