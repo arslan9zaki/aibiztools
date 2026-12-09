@@ -531,8 +531,15 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         if (redoBtn) redoBtn.disabled = !(hIndex < snapshots.length - 1);
     }
     function pushHistory() {
+        var snap = snapshotAll();
+        var top = snapshots[hIndex];
+        if (top && top.length === snap.length) {
+            var same = true;
+            for (var i = 0; i < snap.length; i++) { if (top[i] !== snap[i]) { same = false; break; } }
+            if (same) { updateHistoryButtons(); return; }
+        }
         snapshots = snapshots.slice(0, hIndex + 1);
-        snapshots.push(snapshotAll());
+        snapshots.push(snap);
         while (snapshots.length > 60) snapshots.shift();
         hIndex = snapshots.length - 1;
         updateHistoryButtons();
@@ -869,8 +876,19 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         reader.onload = function () { insertImageData(reader.result); };
         reader.readAsDataURL(f);
     });
-    textIn.addEventListener('input', function () { if (selected && selected.dataset.type === 'text') { selected.textContent = textIn.value; select(selected); } });
-    textIn.addEventListener('change', function () { if (selected && selected.dataset.type === 'text') pushHistory(); });
+    // The text box edits the selected element live ('input'); its history entry is
+    // committed when the edit session ends, i.e. when the box loses focus. This must
+    // NOT be a 'change' handler gated on the current selection: a click on the page
+    // runs the svg pointerdown handler first, which deselects (and clears the box),
+    // so by the time 'change' fires the gate fails and the push never happens — the
+    // edited state never enters history, undo skips over it and redo cannot restore
+    // it. 'blur' always fires, so commit there, with 'change' as a fallback;
+    // pushHistory ignores the duplicate if both fire.
+    var textEditEl = null;
+    function commitTextEdit() { if (textEditEl) { textEditEl = null; pushHistory(); } }
+    textIn.addEventListener('input', function () { if (selected && selected.dataset.type === 'text') { selected.textContent = textIn.value; textEditEl = selected; select(selected); } });
+    textIn.addEventListener('change', commitTextEdit);
+    textIn.addEventListener('blur', commitTextEdit);
     boldIn.addEventListener('change', function () { if (selected && selected.dataset.type === 'text') { selected.setAttribute('font-weight', boldIn.checked ? '700' : '400'); pushHistory(); } });
     colorIn.addEventListener('input', function () {
         if (!selected) return;
@@ -1077,6 +1095,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     ensureLibs().catch(function () {});
 })();
 </script>
+
 
 
 <script>
