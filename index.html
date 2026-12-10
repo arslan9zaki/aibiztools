@@ -446,105 +446,6 @@ body{
     line-height:1.7;
 }
 
-/* ================= NEWSLETTER ================= */
-
-.newsletter-section{
-    padding:100px 20px;
-    background:#111827;
-}
-
-.newsletter-box{
-    max-width:680px;
-    margin:auto;
-    text-align:center;
-    background:linear-gradient(135deg,#1e293b,#1a2540);
-    padding:60px 48px;
-    border-radius:24px;
-    border:1px solid rgba(59,130,246,0.2);
-    position:relative;
-    overflow:hidden;
-}
-
-.newsletter-box::before{
-    content:'';
-    position:absolute;
-    width:300px;
-    height:300px;
-    background:radial-gradient(circle,rgba(59,130,246,0.08),transparent 70%);
-    bottom:-80px;
-    right:-80px;
-    pointer-events:none;
-}
-
-.newsletter-box h2{
-    font-size:clamp(24px,4vw,36px);
-    font-weight:800;
-    margin-bottom:12px;
-}
-
-.newsletter-box > p{
-    color:#64748b;
-    margin-bottom:32px;
-    font-size:16px;
-    line-height:1.7;
-}
-
-.newsletter-form{
-    display:flex;
-    justify-content:center;
-    gap:12px;
-    flex-wrap:wrap;
-}
-
-.newsletter-form input{
-    flex:1;
-    min-width:220px;
-    padding:15px 18px;
-    border:1px solid rgba(59,130,246,0.3);
-    border-radius:10px;
-    font-size:15px;
-    background:#0f172a;
-    color:white;
-    font-family:'Poppins',sans-serif;
-    outline:none;
-    transition:0.3s;
-}
-
-.newsletter-form input::placeholder{
-    color:#475569;
-}
-
-.newsletter-form input:focus{
-    border-color:#3b82f6;
-    box-shadow:0 0 0 3px rgba(59,130,246,0.1);
-}
-
-.newsletter-form button{
-    padding:15px 28px;
-    border:none;
-    background:#3b82f6;
-    color:white;
-    border-radius:10px;
-    cursor:pointer;
-    font-size:15px;
-    font-weight:600;
-    font-family:'Poppins',sans-serif;
-    transition:0.3s;
-    white-space:nowrap;
-}
-
-.newsletter-form button:hover{
-    background:#2563eb;
-    transform:translateY(-2px);
-}
-
-#newsletterMessage{
-    margin-top:18px;
-    font-size:14px;
-    font-weight:600;
-    min-height:22px;
-}
-
 /* ================= FOOTER ================= */
 
 footer{
@@ -707,8 +608,6 @@ footer{
     .stat-item .num{ font-size:22px; }
 
     .section-header h2{ font-size:28px; }
-    .newsletter-box{ padding:40px 24px; }
-    .newsletter-box h2{ font-size:26px; }
 
     .footer-top{ grid-template-columns:1fr; gap:32px; }
     .footer-bottom{ flex-direction:column; text-align:center; }
@@ -742,7 +641,7 @@ body::before {
 body > * { position:relative; z-index:1; }
 
 /* ── Glass + depth on cards & panels ── */
-.tool-card, .form-box, .preview-box, .newsletter-box, .page-row, .referee-card {
+.tool-card, .form-box, .preview-box, .page-row, .referee-card {
     background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)) !important;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(96,165,250,0.28) !important;
@@ -872,20 +771,20 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 
         <div class="hero-stats">
             <div class="stat-item">
-                <span class="num">50,000+</span>
-                <span class="label">Tools Used</span>
+                <span class="num">14</span>
+                <span class="label">PDF Tools in One Suite</span>
             </div>
             <div class="stat-item">
-                <span class="num">5</span>
-                <span class="label">Free AI Tools</span>
+                <span class="num">12</span>
+                <span class="label">Resume Formats</span>
             </div>
             <div class="stat-item">
-                <span class="num">$0</span>
-                <span class="label">Cost to Use</span>
+                <span class="num">100%</span>
+                <span class="label">Free — No Signup</span>
             </div>
             <div class="stat-item">
-                <span class="num">4.9★</span>
-                <span class="label">User Rating</span>
+                <span class="num">0</span>
+                <span class="label">PDF Files Uploaded</span>
             </div>
         </div>
 
@@ -922,7 +821,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         <div class="tool-card">
             <div class="tool-icon-wrap">📑</div>
             <h3>PDF Suite</h3>
-            <p>Fourteen free PDF tools in one suite — edit, merge, split, compress, convert and organise PDFs right in your browser. No uploads to a server.</p>
+            <p>Fourteen free PDF tools in one suite — edit, merge, split, compress, convert and organise PDFs right in your browser — your files are processed on your device and never uploaded.</p>
             <a href="pdf-editor.html" class="tool-btn">Open Tool →</a>
         </div>
 
@@ -940,7 +839,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <div class="section-header">
         <div class="section-tag">Why Us</div>
         <h2>Built for Everyone</h2>
-        <p>No technical skills needed — all tools work instantly in your browser</p>
+        <p>No technical skills needed — just open a tool and start straight away</p>
     </div>
 
     <div class="features-grid">
@@ -966,31 +865,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         <div class="feature-item">
             <div class="feature-icon">🔒</div>
             <h4>Private & Secure</h4>
-            <p>Your data is never stored or shared. Everything stays between you and the tool.</p>
+            <p>PDF files are processed in your browser and never uploaded. For AI features, only the text you enter is sent to generate your result.</p>
         </div>
-
-    </div>
-
-</section>
-
-<!-- ================= NEWSLETTER ================= -->
-
-<section class="newsletter-section">
-
-    <div class="newsletter-box">
-
-        <h2>📬 Join Free AI Newsletter</h2>
-
-        <p>
-            Get weekly AI tools, online business ideas and productivity tips delivered directly to your inbox. Join 10,000+ subscribers.
-        </p>
-
-        <div class="newsletter-form">
-            <input type="email" id="newsletterEmail" placeholder="Enter your email address">
-            <button onclick="subscribeNewsletter()">Subscribe Free</button>
-        </div>
-
-        <p id="newsletterMessage"></p>
 
     </div>
 
@@ -1019,8 +895,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             <a href="about.html">About Us</a>
             <a href="blog.html">Blog</a>
             <a href="contact.html">Contact</a>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Use</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Use</a>
         </div>
 
     </div>
@@ -1028,8 +904,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <div class="footer-bottom">
         <p>© 2026 AI Biz Tools — All Rights Reserved</p>
         <div style="display:flex;gap:20px;">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms</a>
             <a href="contact.html">Contact</a>
         </div>
     </div>
@@ -1042,7 +918,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <div class="popup-content">
         <button class="close-btn" onclick="closePopup()" aria-label="Close">×</button>
         <h2>🚀 Coming Soon</h2>
-        <p>This AI tool is currently under development. Subscribe to our newsletter to get notified when it launches!</p>
+        <p>This AI tool is currently under development. Please check back soon!</p>
         <div class="popup-close-row">
             <button class="popup-close-btn" onclick="closePopup()">Got It</button>
         </div>
@@ -1087,38 +963,6 @@ window.addEventListener('click', function(e){
 
 window.addEventListener('keydown', function(e){
     if(e.key === 'Escape'){ closePopup(); }
-});
-
-/* --- Newsletter --- */
-function subscribeNewsletter(){
-
-    const emailInput = document.getElementById('newsletterEmail');
-    const message = document.getElementById('newsletterMessage');
-    const email = emailInput.value.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if(email === ''){
-        message.style.color = '#f87171';
-        message.textContent = '⚠ Please enter your email address.';
-        return;
-    }
-
-    if(!emailRegex.test(email)){
-        message.style.color = '#f87171';
-        message.textContent = '⚠ Please enter a valid email address.';
-        return;
-    }
-
-    message.style.color = '#4ade80';
-    message.textContent = '✓ Successfully subscribed! Welcome aboard.';
-    emailInput.value = '';
-
-    setTimeout(function(){ message.textContent = ''; }, 5000);
-}
-
-/* Allow Enter key in newsletter input */
-document.getElementById('newsletterEmail').addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ subscribeNewsletter(); }
 });
 
 </script>
