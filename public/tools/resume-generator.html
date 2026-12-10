@@ -189,6 +189,12 @@ textarea{resize:vertical;min-height:90px;}
   background:#e8edf3;
   padding:36px 40px;
   overflow-y:auto;
+  /* Keep the live preview in view while the form scrolls (desktop).
+     The site header is sticky, so sit just below it. */
+  position:sticky;
+  top:72px;
+  align-self:flex-start;
+  max-height:calc(100vh - 72px);
 }
 
 /* ── Resume card ── */
@@ -489,26 +495,45 @@ textarea{resize:vertical;min-height:90px;}
 
 /* ── Print styles ── */
 @media print{
-  header,.left,#toast{display:none !important;}
+  @page{size:A4;margin:0;}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  header,.main-header,.mobile-menu,.page-title-bar,.left,#toast{display:none !important;}
   body{background:#fff;}
+  body::before{display:none !important;}
+  .container{display:block;min-height:auto;}
   .right{
     width:100%;
     padding:0;
     background:#fff;
+    position:static;
+    max-height:none;
+    overflow:visible;
   }
   .resume{
     box-shadow:none;
     border-radius:0;
     padding:20px 28px;
     min-height:auto;
+    max-width:none;
   }
+  .resume-header,.resume-section,.resume-item,.referee-card,
+  .info-row,.skill-line,.cefr-table tr{
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .resume-section h2{break-after:avoid;page-break-after:avoid;}
 }
 
 /* ── Responsive ── */
 @media(max-width:900px){
   .container{flex-direction:column;}
   .left,.right{width:100%;}
-  .right{padding:24px 16px;}
+  .right{
+    padding:24px 16px;
+    position:static;
+    max-height:none;
+    overflow:visible;
+  }
   .resume{padding:32px 24px;}
 }
 
@@ -893,7 +918,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <div id="nameErr" class="err-msg">Name is required.</div>
 
     <label>Professional Title *</label>
-    <input type="text" id="title" placeholder="e.g. Senior UX Designer" oninput="generateResume()">
+    <input type="text" id="title" placeholder="e.g. Senior UX Designer" oninput="validateTitle();generateResume()">
+    <div id="titleErr" class="err-msg">Professional title is required.</div>
 
     <label>Email *</label>
     <input type="email" id="email" placeholder="jane@example.com" oninput="validateEmail();generateResume()">
@@ -988,6 +1014,11 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
       oninput="updateCounter();generateResume()"></textarea>
     <div class="char-counter" id="summaryCounter">0 / 600</div>
 
+    <label for="targetJob">Target job description <small style="text-transform:none;font-weight:400;">(optional)</small></label>
+    <textarea id="targetJob" rows="4" maxlength="4000"
+      placeholder="Paste the job advert here…"></textarea>
+    <p style="font-size:12px;color:#64748b;margin:4px 0 8px;">Paste the job advert and Write with AI will tailor your summary to it — using only your real experience.</p>
+
     <div class="ai-btn-row">
       <button class="btn-ai" id="aiSummaryBtn" onclick="generateSummaryAI()" title="Generate your summary instantly with AI">✦ Write with AI</button>
     </div>
@@ -995,11 +1026,12 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 
     <!-- Action buttons -->
     <div class="action-row">
-      <button class="btn btn-success" onclick="downloadPDF()">⬇ Download PDF</button>
+      <button class="btn btn-success" onclick="downloadPDF()">🖨 Print / Save as PDF</button>
       <button class="btn btn-outline" onclick="saveData()">💾 Save Draft</button>
       <button class="btn btn-outline" onclick="loadData()">📂 Load Draft</button>
       <button class="btn btn-danger" onclick="clearAll()">🗑 Clear All</button>
     </div>
+    <p style="font-size:12px;color:#64748b;margin-top:8px;">Opens your browser's print dialog — choose 'Save as PDF' as the destination.</p>
 
   </div>
 
@@ -1063,6 +1095,12 @@ function loadPhoto(event){
 function validateName(){
   const val=document.getElementById("name").value.trim();
   const err=document.getElementById("nameErr"); const el=document.getElementById("name");
+  if(!val){el.classList.add("error");err.classList.add("show");return false;}
+  el.classList.remove("error");err.classList.remove("show");return true;
+}
+function validateTitle(){
+  const val=document.getElementById("title").value.trim();
+  const err=document.getElementById("titleErr"); const el=document.getElementById("title");
   if(!val){el.classList.add("error");err.classList.add("show");return false;}
   el.classList.remove("error");err.classList.remove("show");return true;
 }
@@ -1274,6 +1312,19 @@ function esc(str){
 }
 function safe(str){ return esc(str).replace(/\n/g,"<br>"); }
 
+/* Completely-empty entries are left out of the rendered resume (preview
+   and PDF alike) so placeholder text such as "Job Title" or "Degree"
+   never appears. This only filters the copy handed to the renderers;
+   the form data itself is not changed, so nothing typed is lost. */
+function isExperienceEmpty(exp){
+  return ![exp.job,exp.company,exp.startDate,exp.endDate,exp.details]
+    .some(v=>(v||"").trim());
+}
+function isEducationEmpty(edu){
+  return ![edu.degree,edu.institute,edu.years,edu.grade]
+    .some(v=>(v||"").trim());
+}
+
 /* ══ Collect all form data ══ */
 function collectFormData(){
   const g = id => (document.getElementById(id)||{}).value||"";
@@ -1296,7 +1347,9 @@ function collectFormData(){
     visa:       g("visa").trim(),
     hobbies:    g("hobbies").trim(),
     cefrLangs:  g("cefrLangs").split(",").map(s=>s.trim()).filter(Boolean),
-    experiences, educations, certs, references, profileImage,
+    experiences: experiences.filter(exp=>!isExperienceEmpty(exp)),
+    educations:  educations.filter(edu=>!isEducationEmpty(edu)),
+    certs, references, profileImage,
   };
 }
 
@@ -1975,6 +2028,30 @@ function renderUAE(d){
    PDF Download
 ════════════════════════════════════════ */
 function downloadPDF(){
+  /* Name, title and email are required before printing. validateEmail()
+     allows an empty value while typing, so treat empty as a failure here. */
+  const emailEl = document.getElementById("email");
+  const emailOk = validateEmail() && emailEl.value.trim() !== "";
+  if(!emailOk){
+    emailEl.classList.add("error");
+    document.getElementById("emailErr").classList.add("show");
+  }
+  const checks = [
+    { id:"name",  ok:validateName(),  msg:"Please add your full name before printing." },
+    { id:"title", ok:validateTitle(), msg:"Please add your professional title before printing." },
+    { id:"email", ok:emailOk,         msg:"Please add a valid email address before printing." },
+  ];
+  const failing = checks.find(c=>!c.ok);
+  if(failing){
+    showToast(failing.msg, true);
+    const el = document.getElementById(failing.id);
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.focus({preventScroll:true});
+    return;
+  }
+  /* Re-render so completely-empty experience/education entries (and their
+     placeholder text) are stripped from what gets printed. */
+  generateResume();
   const name = document.getElementById("name").value.trim() || "resume";
   const fmt  = selectedFormat.charAt(0).toUpperCase()+selectedFormat.slice(1);
   const origTitle = document.title;
@@ -1996,7 +2073,7 @@ function saveData(){
     skills:     g("skills"), languages: g("languages"),
     dob:        g("dob"), gender: g("gender"), nationality: g("nationality"),
     marital:    g("marital"), political: g("political"), visa: g("visa"),
-    hobbies:    g("hobbies"), cefrLangs: g("cefrLangs"),
+    hobbies:    g("hobbies"), cefrLangs: g("cefrLangs"), targetJob: g("targetJob"),
     experiences, educations, certs, references,
   };
   try{
@@ -2016,7 +2093,7 @@ function loadData(){
     s("summary",d.summary); s("skills",d.skills); s("languages",d.languages);
     s("dob",d.dob); s("gender",d.gender); s("nationality",d.nationality);
     s("marital",d.marital); s("political",d.political); s("visa",d.visa);
-    s("hobbies",d.hobbies); s("cefrLangs",d.cefrLangs);
+    s("hobbies",d.hobbies); s("cefrLangs",d.cefrLangs); s("targetJob",d.targetJob);
     experiences = d.experiences||[]; educations = d.educations||[];
     certs = d.certs||[]; references = d.references||[];
     if(d.format) selectFormat(d.format);
@@ -2030,7 +2107,7 @@ function loadData(){
 function clearAll(){
   if(!confirm("Clear all data? This cannot be undone.")) return;
   ["name","title","email","phone","location","linkedin","portfolio","summary","skills","languages",
-   "dob","gender","nationality","marital","political","visa","hobbies","cefrLangs"]
+   "dob","gender","nationality","marital","political","visa","hobbies","cefrLangs","targetJob"]
     .forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
   profileImage=""; experiences=[]; educations=[]; certs=[]; references=[];
   renderExperienceInputs(); renderEducationInputs(); renderCertInputs(); renderReferenceInputs();
@@ -2044,33 +2121,82 @@ function clearAll(){
 function buildPrompt(){
   const g = id => document.getElementById(id)?.value.trim() || "";
   const name    = g("name"), title = g("title"), skills = g("skills"), location = g("location");
-  const expList = experiences.map(e=>`${e.job} at ${e.company}`).filter(s=>s.trim()!=="at").join(", ");
-  const eduList = educations.map(e=>`${e.degree} from ${e.institute}`).filter(s=>s.trim()!=="from").join(", ");
+  const expList = experiences
+    .filter(e=>!isExperienceEmpty(e))
+    .map(e=>{
+      const dates = e.startDate ? ` (${e.startDate} – ${e.current?"Present":(e.endDate||"")})` : "";
+      const role  = [e.job,e.company].map(v=>(v||"").trim()).filter(Boolean).join(" at ");
+      const details = (e.details||"").trim();
+      return `- ${role||"Role not stated"}${dates}${details?`\n  Achievements/details: ${details}`:""}`;
+    })
+    .join("\n");
+  const eduList = educations
+    .filter(e=>!isEducationEmpty(e))
+    .map(e=>[e.degree,e.institute].map(v=>(v||"").trim()).filter(Boolean).join(" from "))
+    .filter(Boolean).join(", ");
   const fmtNote = selectedFormat!=="standard" ? `\n- Target format: ${selectedFormat.toUpperCase()} resume` : "";
-  return `Write a concise, compelling professional summary for a resume. Return ONLY the summary paragraph (3–5 sentences, max 120 words). No headings, no bullet points, no extra commentary.
+  const jobDescription = g("targetJob");
+  const jdSection = jobDescription ? `
+
+Target job description (the advert the candidate is applying to):
+"""
+${jobDescription}
+"""
+
+Tailoring rules:
+- Mirror the advert's key requirements and keywords ONLY where the candidate's supplied experience or skills genuinely support them, and prioritise the supplied achievements most relevant to this role.
+- Never invent experience, skills, employers, qualifications or results to match the advert; if the candidate does not evidence a requirement, leave it out rather than claiming it.
+- Keep every rule above, including maximum 90 words and 550 characters, British spelling, no clichés, and using the candidate's actual numbers.` : "";
+  return `Write a concise, compelling professional summary for a resume. Return ONLY the summary paragraph (3–4 sentences, maximum 90 words and 550 characters). No headings, no bullet points, no extra commentary.
+
+Rules:
+- Use the candidate's actual numbers and achievements from the details below wherever they are given.
+- Do NOT invent facts, employers, qualifications or results that are not supplied below.
+- Use British spelling throughout (for example "organised", "specialised").
+- Avoid clichés, including "results-driven", "proven track record" and "dynamic".
 
 Person details:
 - Name: ${name||"not provided"}
 - Job title: ${title||"not provided"}
 - Skills: ${skills||"not provided"}
 - Location: ${location||"not provided"}
-- Experience: ${expList||"not provided"}
-- Education: ${eduList||"not provided"}${fmtNote}
+- Experience:
+${expList||"not provided"}
+- Education: ${eduList||"not provided"}${fmtNote}${jdSection}
 
 Write in third-person implied (no "I"), professional tone, suitable for a top resume.`;
 }
 
 async function generateSummaryAI(){
+  /* The AI needs something concrete to work from: a job title, plus
+     either some skills or at least one experience entry. */
+  const title  = document.getElementById("title").value.trim();
+  const skills = document.getElementById("skills").value.trim();
+  const hasExperience = experiences.some(e=>!isExperienceEmpty(e));
+  if(!title || (!skills && !hasExperience)){
+    showToast("Add your job title and either some skills or one experience entry first, then AI can write your summary.", true);
+    const el = document.getElementById(!title ? "title" : "skills");
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.focus({preventScroll:true});
+    return;
+  }
+  if(document.getElementById("summary").value.trim() &&
+     !confirm("Replace your current summary with an AI-written one?")){
+    return;
+  }
   const btn = document.getElementById("aiSummaryBtn");
   btn.disabled = true;
   btn.innerHTML = `<span class="ai-spinner"></span> Writing your summary…`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(()=>controller.abort(), 60000);
   try{
     const response = await fetch(WORKER_URL, {
       method:"POST",
       headers:{"Content-Type":"application/json"},
+      signal: controller.signal,
       body: JSON.stringify({
         prompt: buildPrompt(),
-        systemPrompt:"You are an expert resume writer. Write professional, tailored resume summaries. Return only the summary text with no preamble, headers or commentary."
+        systemPrompt:"You are an expert resume writer. Write professional, tailored resume summaries in British English, using only the facts supplied and never inventing employers, qualifications or results. Return only the summary text with no preamble, headers or commentary."
       })
     });
     const data = await response.json();
@@ -2082,8 +2208,13 @@ async function generateSummaryAI(){
       showToast("✦ AI wrote your summary!");
     } else { throw new Error("Empty response."); }
   }catch(e){
-    showToast("❌ Error: "+e.message, true);
+    if(e.name === "AbortError"){
+      showToast("The AI took too long to respond (over 60 seconds). Please try again.", true);
+    } else {
+      showToast("❌ Error: "+e.message, true);
+    }
   } finally {
+    clearTimeout(timeoutId);
     btn.disabled = false;
     btn.innerHTML = "✦ Write with AI";
   }

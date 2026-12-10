@@ -202,6 +202,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 
 .page-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:14px; margin-top:18px; }
 .page-card {
+    overflow:hidden;
     background:#1e293b; border:2px solid rgba(59,130,246,0.15); border-radius:12px;
     padding:10px; cursor:pointer; position:relative; transition:border-color .2s, transform .2s;
 }
@@ -210,7 +211,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 .page-card.dragging { opacity:.4; }
 .page-card.drop-target { border-color:#22c55e; }
 .page-card .thumb {
-    width:100%; aspect-ratio:1/1.3; object-fit:contain; background:#fff; border-radius:6px; display:block;
+    width:100%; max-width:100%; max-height:100%; aspect-ratio:1/1.3; object-fit:contain; background:#fff; border-radius:6px; display:block;
 }
 .page-card .thumb-rot { transition:transform .25s; }
 .page-card .p-label { font-size:11px; color:#94a3b8; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -377,7 +378,6 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 .page-title-bar h1 span{color:#3b82f6}
 .pdf-subbar{padding:10px 8%;background:#1e293b;border-bottom:1px solid rgba(59,130,246,.15)}
 .pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
-
 </style>
 
 <link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-rotate.html"><meta property="og:type" content="website"><meta property="og:title" content="Rotate PDF — Rotate PDF Pages 90° Free | AI Biz Tools"><meta property="og:description" content="Rotate PDF pages 90°, 180° or 270° — all pages at once or selected pages. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-rotate.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Rotate PDF — Rotate PDF Pages 90° Free | AI Biz Tools"><meta name="twitter:description" content="Rotate PDF pages 90°, 180° or 270° — all pages at once or selected pages. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Rotate PDF", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Rotate PDF pages 90°, 180° or 270° — all pages at once or selected pages. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script></head>
@@ -423,9 +423,9 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 
     <div class="drop-zone" id="dropZone">
         <div class="big">📄</div>
-        <h3>Drop your PDF or image files here</h3>
-        <p>or click to browse — merge PDFs, organise pages visually, convert images to PDF</p>
-        <input type="file" id="fileInput" accept="application/pdf,image/png,image/jpeg,image/webp" multiple hidden>
+        <h3>Drop a PDF here to rotate its pages</h3>
+        <p>or click to browse — turn pages 90° at a time until they sit the right way up</p>
+        <input type="file" id="fileInput" accept="application/pdf" multiple hidden>
     </div>
     <div id="fileChips"></div>
 
@@ -521,6 +521,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     var pages = [];     // {srcId, pageIndex, rotation, selected, thumb}
     var srcSeq = 0;
     var opts = { pageNumbers: false, compress: false };
+    var TOOL_SUFFIX = 'rotated';
+    var TOOL_IMAGE_FORMAT = 'png';
 
     var dropZone = document.getElementById('dropZone');
     var fileInput = document.getElementById('fileInput');
@@ -535,6 +537,23 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         if (b < 1024) return b + ' B';
         if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
         return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function baseName(subset) {
+        var list = (subset && subset.length) ? subset : pages;
+        var name = list.length && sources[list[0].srcId] ? sources[list[0].srcId].name : 'document';
+        name = name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9-_ ]+/g, '').trim().replace(/\s+/g, '-');
+        return name || 'document';
+    }
+    function outName(subset, suffix, ext) {
+        return baseName(subset) + '-' + suffix + '.' + (ext || 'pdf');
+    }
+    function sourceTotalSize(subset) {
+        var seen = {}, total = 0;
+        (subset || []).forEach(function (p) {
+            if (!seen[p.srcId] && sources[p.srcId]) { seen[p.srcId] = true; total += sources[p.srcId].size || 0; }
+        });
+        return total;
     }
 
     // ---------- Adding files ----------
@@ -676,7 +695,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 var img = document.createElement('img');
                 img.className = 'thumb thumb-rot';
                 img.src = p.thumb; img.alt = 'Page preview';
-                img.style.transform = 'rotate(' + p.rotation + 'deg)';
+                img.style.transform = 'rotate(' + p.rotation + 'deg)' + (p.rotation % 180 ? ' scale(0.76)' : '');
                 card.appendChild(img);
             } else {
                 var ph = document.createElement('div');
@@ -790,7 +809,11 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
         return new Promise(function (res) {
-            canvas.toBlob(function (b) { b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); }); }, 'image/jpeg', 0.82);
+            canvas.toBlob(function (b) {
+                b.arrayBuffer().then(function (ab) {
+                    res({ bytes: new Uint8Array(ab), widthPt: vp1.width, heightPt: vp1.height });
+                });
+            }, 'image/jpeg', 0.82);
         });
     }
 
@@ -808,10 +831,10 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             if (src.kind === 'image') {
                 await embedImagePage(out, p);
             } else if (useCompress && src.jsDoc) {
-                var jpg = await renderPageAsJpeg(src, p, level);
-                var img = await out.embedJpg(jpg);
-                var pg = out.addPage([img.width, img.height]);
-                pg.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+                var rendered = await renderPageAsJpeg(src, p, level);
+                var img = await out.embedJpg(rendered.bytes);
+                var pg = out.addPage([rendered.widthPt, rendered.heightPt]);
+                pg.drawImage(img, { x: 0, y: 0, width: rendered.widthPt, height: rendered.heightPt });
             } else {
                 var copied = (await out.copyPages(src.libDoc, [p.pageIndex]))[0];
                 if (p.rotation) {
@@ -855,15 +878,27 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     }
 
     var busy = false;
-    async function runBuild(subset, filename, useCompress, doneMsg) {
+    async function runBuild(subset, suffix, useCompress, doneMsg) {
         if (busy) return;
         if (!subset.length) { setStatus('Nothing to download yet — add a file and choose your pages.', true); return; }
         busy = true;
         setStatus('Building your PDF…');
         try {
+            var filename = outName(subset, suffix);
             var bytes = await buildPdf(subset, useCompress);
             download(bytes, filename);
-            setStatus((doneMsg || 'Done!') + ' Downloaded ' + fmtSize(bytes.length) + '.');
+            var msg = (doneMsg || 'Done!') + ' Downloaded ' + filename + ' (' + fmtSize(bytes.length) + ').';
+            if (useCompress) {
+                var before = sourceTotalSize(subset);
+                if (before) {
+                    msg += ' Size: ' + fmtSize(before) + ' → ' + fmtSize(bytes.length) + '.';
+                    if (bytes.length > before) {
+                        msg += ' Note: this file grew from ' + fmtSize(before) + ' to ' + fmtSize(bytes.length) +
+                            ' — compression helps most with scanned/image PDFs; your original may be better.';
+                    }
+                }
+            }
+            setStatus(msg);
         } catch (err) {
             setProgress(null);
             setStatus('Something went wrong while building the PDF: ' + err.message, true);
@@ -872,25 +907,33 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     }
 
     document.getElementById('downloadBtn').addEventListener('click', function () {
-        runBuild(pages.slice(), 'edited.pdf', opts.compress, 'Done! Your edited PDF has been downloaded.');
+        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your PDF has been downloaded.');
     });
     document.getElementById('extractBtn').addEventListener('click', function () {
         var sel = pages.filter(function (p) { return p.selected; });
         if (!sel.length) { setStatus('Select at least one page first (click its thumbnail), then extract.', true); return; }
-        runBuild(sel, 'extracted-pages.pdf', opts.compress, 'Done! Extracted ' + sel.length + ' page' + (sel.length === 1 ? '' : 's') + '.');
+        runBuild(sel, 'extracted-pages', opts.compress, 'Done! Extracted ' + sel.length + ' page' + (sel.length === 1 ? '' : 's') + '.');
     });
     document.getElementById('splitBtn').addEventListener('click', async function () {
         if (busy || !pages.length) { if (!pages.length) setStatus('Add a file first.', true); return; }
         busy = true;
         setStatus('Splitting into separate PDFs… your browser may ask to allow multiple downloads.');
+        var splitDone = 0, splitFailed = 0;
         for (var i = 0; i < pages.length; i++) {
             try {
                 var bytes = await buildPdf([pages[i]], opts.compress);
-                download(bytes, 'page-' + (i + 1) + '.pdf');
-            } catch (e) { /* continue with the rest */ }
+                download(bytes, outName([pages[i]], 'page-' + (i + 1)));
+                splitDone++;
+            } catch (e) { splitFailed++; }
             await new Promise(function (r) { setTimeout(r, 450); });
         }
-        setStatus('Done! ' + pages.length + ' separate PDFs downloaded.');
+        if (splitFailed) {
+            setStatus('Downloaded ' + splitDone + ' of ' + pages.length + ' pages as ' + baseName(pages) +
+                '-page-N.pdf — ' + splitFailed + ' page' + (splitFailed === 1 ? '' : 's') + ' could not be built.', true);
+        } else {
+            setStatus('Done! ' + splitDone + ' separate PDFs downloaded (' + baseName(pages) + '-page-1.pdf … ' +
+                baseName(pages) + '-page-' + pages.length + '.pdf).');
+        }
         busy = false;
     });
     document.getElementById('pngBtn').addEventListener('click', async function () {
@@ -898,16 +941,37 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         var sel = pages.filter(function (p) { return p.selected; });
         var subset = sel.length ? sel : pages.slice();
         if (!subset.length) { setStatus('Add a file first.', true); return; }
+        var fmt = TOOL_IMAGE_FORMAT === 'jpg' ? 'jpg' : 'png';
+        var mime = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
+        var label = fmt.toUpperCase();
         busy = true;
-        setStatus('Exporting pages as PNG images…');
-        var done = 0;
+        setStatus('Exporting pages as ' + label + ' images…');
+        var done = 0, failed = 0;
         for (var i = 0; i < subset.length; i++) {
             var p = subset[i];
             var src = sources[p.srcId];
             setProgress((i / subset.length) * 100);
             try {
-                if (src.kind === 'image') {
-                    download(src.imgBytes, 'page-' + (pages.indexOf(p) + 1) + '.png', 'image/png');
+                var fname = outName([p], 'page-' + (pages.indexOf(p) + 1), fmt);
+                if (src.kind === 'image' && ((fmt === 'jpg' && src.imgType === 'jpg') || (fmt === 'png' && src.imgType === 'png'))) {
+                    download(src.imgBytes, fname, mime);
+                } else if (src.kind === 'image') {
+                    var blobUrl = URL.createObjectURL(new Blob([src.imgBytes]));
+                    var conv = await new Promise(function (resolve, reject) {
+                        var im = new Image();
+                        im.onload = function () {
+                            var c = document.createElement('canvas');
+                            c.width = im.naturalWidth; c.height = im.naturalHeight;
+                            var cx = c.getContext('2d');
+                            cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, c.width, c.height);
+                            cx.drawImage(im, 0, 0);
+                            c.toBlob(resolve, mime, 0.92);
+                        };
+                        im.onerror = reject;
+                        im.src = blobUrl;
+                    });
+                    download(new Uint8Array(await conv.arrayBuffer()), fname, mime);
+                    URL.revokeObjectURL(blobUrl);
                 } else if (src.jsDoc) {
                     var page = await src.jsDoc.getPage(p.pageIndex + 1);
                     var rot = (page.rotate + p.rotation) % 360;
@@ -917,16 +981,24 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                     var ctx = canvas.getContext('2d');
                     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
                     await page.render({ canvasContext: ctx, viewport: vp }).promise;
-                    var blob = await new Promise(function (r) { canvas.toBlob(r, 'image/png'); });
+                    var blob = await new Promise(function (r) { canvas.toBlob(r, mime, 0.92); });
                     var ab = await blob.arrayBuffer();
-                    download(new Uint8Array(ab), 'page-' + (pages.indexOf(p) + 1) + '.png', 'image/png');
+                    download(new Uint8Array(ab), fname, mime);
+                } else {
+                    throw new Error('page could not be rendered');
                 }
                 done++;
-            } catch (e) { /* skip failed page */ }
+            } catch (e) { failed++; }
             await new Promise(function (r) { setTimeout(r, 350); });
         }
         setProgress(null);
-        setStatus('Done! Exported ' + done + ' PNG image' + (done === 1 ? '' : 's') + (sel.length ? ' (selected pages).' : '.'));
+        if (failed) {
+            setStatus('Exported ' + done + ' of ' + subset.length + ' ' + label + ' images — ' + failed +
+                ' page' + (failed === 1 ? '' : 's') + ' could not be exported.', true);
+        } else {
+            setStatus('Done! Exported ' + done + ' ' + label + ' image' + (done === 1 ? '' : 's') +
+                ' (' + baseName(subset) + '-page-N.' + fmt + ')' + (sel.length ? ' — selected pages.' : '.'));
+        }
         busy = false;
     });
 
@@ -935,7 +1007,6 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 })();
 
 </script>
-
 
 <script>
 function toggleMenu(){

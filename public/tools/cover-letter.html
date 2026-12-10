@@ -352,6 +352,8 @@ header {
 .preview-actions {
     display: flex;
     gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
 .action-btn {
@@ -396,6 +398,18 @@ header {
     color: white;
 }
 
+.btn-download {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+}
+
+.btn-download:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: white;
+}
+
 /* Letter document area */
 .letter-doc {
     background: white;
@@ -433,6 +447,13 @@ header {
     font-size: 14px;
     line-height: 1.85;
     white-space: pre-wrap;
+    cursor: text;
+}
+
+#letterOutput:focus {
+    outline: 2px solid rgba(59, 130, 246, 0.35);
+    outline-offset: 6px;
+    border-radius: 4px;
 }
 
 /* Streaming cursor */
@@ -461,12 +482,15 @@ header {
 
 /* ── Print styles ── */
 @media print {
-    header, .form-box, .preview-header, .preview-actions, .letter-footer, .back-btn { display: none !important; }
-    body { background: white; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @page { size: A4; margin: 0; }
+    header, .page-hero, .form-box, .preview-header, .preview-actions, .letter-footer, .letter-placeholder, .back-btn, .mobile-menu, footer { display: none !important; }
+    body { background: white !important; }
+    body::before { display: none !important; }
     .main-wrap, .main-grid { display: block; width: 100%; padding: 0; margin: 0; }
-    .preview-box { border: none; box-shadow: none; position: static; }
-    .letter-doc { box-shadow: none; border: none; max-height: none; margin: 0; padding: 20px; }
-    #letterOutput { display: block !important; }
+    .preview-box { background: white !important; border: none !important; box-shadow: none !important; position: static; }
+    .letter-doc { background: white; box-shadow: none; border: none; max-height: none; min-height: 0; overflow: visible; margin: 0; padding: 20px; }
+    #letterOutput { display: block !important; outline: none; }
 }
 
 /* ── Footer ── */
@@ -811,6 +835,11 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             </div>
 
             <div class="input-group">
+                <label for="hiringManager">Hiring Manager's Name <span style="text-transform:none;font-weight:400;">(optional)</span></label>
+                <input type="text" id="hiringManager" placeholder="e.g. Ms Khan">
+            </div>
+
+            <div class="input-group">
                 <label>Your Experience</label>
                 <textarea id="experience" placeholder="e.g. 4 years in digital marketing, managed campaigns for e-commerce brands, led a team of 5..."></textarea>
             </div>
@@ -818,6 +847,12 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             <div class="input-group">
                 <label>Key Skills</label>
                 <textarea id="skills" placeholder="e.g. SEO, content strategy, Google Ads, team leadership, data analysis..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="jobDescription">Job Description <span style="text-transform:none;font-weight:400;">(optional)</span></label>
+                <textarea id="jobDescription" rows="5" maxlength="4000" placeholder="Paste the job advert here…"></textarea>
+                <p style="font-size:12px;color:#64748b;margin-top:6px;">Paste the job advert and your letter will be tailored to its requirements.</p>
             </div>
 
             <!-- Tone chips replacing dropdown — FIX: more intuitive UX -->
@@ -833,7 +868,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             </div>
 
             <!-- FIX: inline error instead of alert() -->
-            <div class="error-msg" id="errorMsg">
+            <div class="error-msg" id="errorMsg" role="status" aria-live="polite">
                 ⚠ <span id="errorText">Please fill in all required fields.</span>
             </div>
 
@@ -849,7 +884,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 <h2>Generated Cover Letter</h2>
                 <div class="preview-actions">
                     <button class="action-btn btn-copy" id="copyBtn" onclick="copyLetter()">📋 Copy</button>
-                    <button class="action-btn btn-print" onclick="window.print()">🖨 Print</button>
+                    <button class="action-btn btn-download" onclick="downloadLetter()">⬇ Download .txt</button>
+                    <button class="action-btn btn-print" onclick="printLetter()">🖨 Print / Save as PDF</button>
                 </div>
             </div>
 
@@ -862,13 +898,13 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                     <p>Your AI-generated cover letter will appear here after you fill in your details.</p>
                 </div>
 
-                <!-- Letter output -->
-                <div id="letterOutput"></div>
+                <!-- Letter output (editable in place once generated) -->
+                <div id="letterOutput" contenteditable="true" spellcheck="true" aria-label="Generated cover letter — click to edit"></div>
             </div>
 
             <div class="letter-footer" id="letterFooter">
                 <span id="wordCount"></span>
-                <span>Ready to copy or print</span>
+                <span>Click the letter to edit it, then copy, download or print</span>
             </div>
         </div>
 
@@ -882,7 +918,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
-        <a href="#">Privacy Policy</a>
+        <a href="privacy.html">Privacy Policy</a>
     </div>
 </footer>
 
@@ -904,6 +940,9 @@ async function generateLetter() {
     const company    = document.getElementById("company").value.trim();
     const experience = document.getElementById("experience").value.trim();
     const skills     = document.getElementById("skills").value.trim();
+    const hiringManager  = document.getElementById("hiringManager").value.trim();
+    const jobDescription = document.getElementById("jobDescription").value.trim();
+    const salutation = hiringManager ? `Dear ${hiringManager},` : "Dear Hiring Manager,";
 
     const errorMsg  = document.getElementById("errorMsg");
     const errorText = document.getElementById("errorText");
@@ -944,21 +983,24 @@ async function generateLetter() {
         return;
     }
 
-    // Loading state
+    // Loading state — keep any previous letter (or the placeholder) visible
+    // until a successful, non-empty response replaces it.
     btn.disabled = true;
     btnText.textContent = "Generating...";
     spinner.style.display = "block";
-    generatedText = "";
-
-    // Show output area, hide placeholder
-    pholder.style.display = "none";
-    output.style.display = "block";
-    output.innerHTML = '<span style="color:#64748b;font-size:14px">⏳ Generating your cover letter…</span>';
-    footer.style.display = "none";
     copyBtn.classList.remove("copied");
     copyBtn.innerHTML = "📋 Copy";
 
-    const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const today = new Date().toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
+
+    const jdSection = jobDescription ? `
+- Job description (the advert the applicant is applying to):
+"""
+${jobDescription}
+"""` : "";
+    const jdRules = jobDescription ? `
+- Address the advert's key requirements directly, mapping the applicant's supplied achievements and numbers to them and mirroring the advert's relevant keywords ONLY where the supplied experience or skills genuinely support them.
+- Never invent experience, skills, qualifications or results to match the advert; if the applicant does not evidence a requirement, do not claim it.` : "";
 
     const prompt = `Write a ${selectedTone.toLowerCase()} cover letter for a job application with these details:
 
@@ -968,12 +1010,22 @@ async function generateLetter() {
 - Experience: ${experience}
 - Skills: ${skills || "not specified"}
 - Tone: ${selectedTone}
-- Date: ${today}
+- Date: ${today}${jdSection}
 
-Write a complete, compelling cover letter. Start with the date and applicant's name at the top, then "Dear Hiring Manager," — include 3–4 well-written paragraphs that open with a strong hook, discuss relevant experience and skills, show genuine interest in ${company}, and close with a confident call to action. End with "Sincerely," and the applicant's name. Do NOT add any explanations or meta-commentary — output only the letter text itself.`;
+Write a complete, compelling cover letter in British English, using British spelling throughout (for example "organise", "specialised" and "behaviour"). Start with the date and applicant's name at the top, then "${salutation}" — include 3–4 well-written paragraphs that open with a specific, relevant hook, discuss the experience and skills supplied above, and close with a confident call to action. End with "Yours sincerely," and the applicant's name.
+
+Rules you must follow:
+- Use only the facts supplied above. Do NOT invent admiration for ${company}, facts about ${company}, or any claim, achievement, qualification or experience the applicant did not supply.${jdRules}
+- Where the applicant supplied numbers or achievements, use them exactly as given; do not round, inflate or add new ones.
+- If no reason for wanting this particular role or company was supplied, keep any expression of interest brief and general rather than inventing one.
+- Avoid opening clichés such as "In the fast-paced world of…", "I am writing to express my interest" used on its own, or "I have always been passionate about…".
+- Do NOT add any explanations or meta-commentary — output only the letter text itself.`;
 
     const WORKER_URL = "https://aibiztools.arslan9zaki.workers.dev";
-    const systemPrompt = "You are a professional career coach and expert cover letter writer. Write polished, personalized cover letters that help candidates stand out. Output only the letter — no preamble, no commentary.";
+    const systemPrompt = "You are a professional career coach and expert cover letter writer. Write polished, personalised cover letters in British English that help candidates stand out, using only the facts the applicant supplied — never invent admiration, company facts or claims. Output only the letter — no preamble, no commentary.";
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
 
     try {
         const response = await fetch(WORKER_URL, {
@@ -982,17 +1034,29 @@ Write a complete, compelling cover letter. Start with the date and applicant's n
             body: JSON.stringify({
                 prompt,
                 systemPrompt
-            })
+            }),
+            signal: controller.signal
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
             throw new Error(data.error || "Worker error " + response.status);
         }
 
-        generatedText = (data.text || "").trim();
-        output.innerHTML = "";
+        const newText = (data.text || "").trim();
+
+        if (!newText) {
+            // Empty 200 response — keep any previous letter and ask for a retry.
+            errorText.textContent = "The generator returned an empty letter that time. Please try again — your previous letter, if any, is unchanged.";
+            errorMsg.style.display = "flex";
+            return;
+        }
+
+        // Only now, on a successful non-empty response, replace the output.
+        generatedText = newText;
+        pholder.style.display = "none";
+        output.style.display = "block";
         output.textContent = generatedText;
 
         // Word count
@@ -1000,22 +1064,75 @@ Write a complete, compelling cover letter. Start with the date and applicant's n
         wordCount.textContent = words + " words";
         footer.style.display = "flex";
 
+        output.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
     } catch (err) {
-        output.textContent = "⚠ Error: " + (err.message || "Something went wrong. Please try again.");
+        // Errors go in the status area; any previous letter stays on screen.
+        errorText.textContent = err.name === "AbortError"
+            ? "That took too long, so we stopped waiting after 60 seconds. Please try again — your previous letter, if any, is unchanged."
+            : "Something went wrong: " + (err.message || "please try again.") + " Your previous letter, if any, is unchanged.";
+        errorMsg.style.display = "flex";
+    } finally {
+        clearTimeout(timeoutId);
+
+        // Reset button
+        btn.disabled = false;
+        btnText.textContent = generatedText ? "✨ Generate Again" : "✨ Generate Cover Letter";
+        spinner.style.display = "none";
+    }
+}
+
+// The letter as it currently stands, including any edits made in place.
+function currentLetterText() {
+    const output = document.getElementById("letterOutput");
+    const text = (output.innerText || output.textContent || "").trim();
+    return text || generatedText;
+}
+
+function showStatus(message) {
+    const errorMsg  = document.getElementById("errorMsg");
+    const errorText = document.getElementById("errorText");
+    errorText.textContent = message;
+    errorMsg.style.display = "flex";
+}
+
+function downloadLetter() {
+    const text = currentLetterText();
+    if (!text) {
+        showStatus("Generate a cover letter first, then download it.");
+        return;
     }
 
-    // Reset button
-    btn.disabled = false;
-    btnText.textContent = "✨ Generate Again";
-    spinner.style.display = "none";
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "cover-letter.txt";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+function printLetter() {
+    if (!currentLetterText()) {
+        showStatus("Generate a cover letter first, then print it or save it as a PDF.");
+        return;
+    }
+    // Printing uses the live, possibly edited, letter in the page.
+    window.print();
 }
 
 function copyLetter() {
-    if (!generatedText) return;
+    const text = currentLetterText();
+    if (!text) {
+        showStatus("Generate a cover letter first, then copy it.");
+        return;
+    }
 
     const btn = document.getElementById("copyBtn");
 
-    navigator.clipboard.writeText(generatedText).then(() => {
+    navigator.clipboard.writeText(text).then(() => {
         btn.classList.add("copied");
         btn.innerHTML = "✓ Copied!";
         setTimeout(() => {
@@ -1025,7 +1142,7 @@ function copyLetter() {
     }).catch(() => {
         // Fallback for older browsers
         const ta = document.createElement("textarea");
-        ta.value = generatedText;
+        ta.value = text;
         ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
         document.body.appendChild(ta);
         ta.select();
@@ -1039,6 +1156,13 @@ function copyLetter() {
         }, 2500);
     });
 }
+
+// Keep the stored text and word count in step with edits made in place.
+document.getElementById("letterOutput").addEventListener("input", function () {
+    generatedText = (this.innerText || this.textContent || "").trim();
+    const words = generatedText.split(/\s+/).filter(Boolean).length;
+    document.getElementById("wordCount").textContent = words + " words";
+});
 
 </script>
 <!-- ═══ AI Biz Tools — 3D interactions (injected) ═══ -->
