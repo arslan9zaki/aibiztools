@@ -555,6 +555,21 @@ textarea{resize:vertical;min-height:90px;}
 .fmt-chip:hover { border-color:#60a5fa; color:#e2e8f0; }
 .fmt-chip.active { background:#2563eb; border-color:#2563eb; color:#fff; }
 
+
+/* ── Resume import panel ── */
+.import-panel{
+  background:linear-gradient(135deg,#0a1628,#111c33);
+  border:1px dashed #2563eb;border-radius:12px;
+  padding:16px;margin-bottom:20px;
+}
+.import-title{font-size:15px;font-weight:700;color:#f8fafc;margin-bottom:6px;}
+.import-panel p{font-size:12px;color:#94a3b8;line-height:1.6;margin-bottom:10px;}
+.import-panel .btn{margin-top:0;}
+.import-panel .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+#importStatus{font-size:12px;color:#93c5fd;margin:10px 0 0;min-height:16px;}
+#importStatus.import-error{color:#f87171;}
+#importStatus.import-success{color:#4ade80;}
+
 /* ── Photo guidance note ── */
 #photoNote { font-size:12px; margin-top:4px; margin-bottom:6px; min-height:14px; transition:color .2s; }
 
@@ -886,6 +901,16 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
   <!-- ══ LEFT: Form ══ -->
   <div class="left">
 
+
+
+    <!-- ══ Import existing resume ══ -->
+    <div class="import-panel">
+      <div class="import-title">📄 Upload your existing resume</div>
+      <p>PDF, Word (.docx) or text file — we'll extract your details into the form so you can rebuild it in any format. Your file stays in your browser; only the extracted text is sent to the AI to structure it.</p>
+      <input type="file" id="resumeImport" accept=".pdf,.docx,.txt" style="display:none;" onchange="importResume(event)">
+      <button type="button" class="btn" id="importResumeBtn" onclick="document.getElementById('resumeImport').click()">📄 Upload your existing resume</button>
+      <p id="importStatus" aria-live="polite"></p>
+    </div>
 
     <!-- Format Selector -->
     <div class="format-bar">
@@ -2113,6 +2138,261 @@ function clearAll(){
   renderExperienceInputs(); renderEducationInputs(); renderCertInputs(); renderReferenceInputs();
   updateCounter(); generateResume();
   showToast("🗑 All data cleared.");
+}
+
+
+/* ════════════════════════════════════════
+   Import existing resume (PDF / DOCX / TXT)
+   The file is read entirely in the browser. Only the extracted
+   text is sent to the Worker, which structures it into the
+   form's fields. Libraries lazy-load on first use so the page
+   stays fast and a CDN failure cannot break the generator.
+════════════════════════════════════════ */
+let importBusy = false;
+const importScriptCache = {};
+
+function setImportStatus(msg, kind){
+  const el = document.getElementById("importStatus");
+  el.textContent = msg || "";
+  el.className = kind === "error" ? "import-error" : (kind === "success" ? "import-success" : "");
+}
+
+function loadImportScript(src){
+  if(!importScriptCache[src]){
+    importScriptCache[src] = new Promise((resolve,reject)=>{
+      const tag = document.createElement("script");
+      tag.src = src;
+      tag.onload = resolve;
+      tag.onerror = ()=>{ delete importScriptCache[src]; reject(new Error("Could not load "+src)); };
+      document.head.appendChild(tag);
+    });
+  }
+  return importScriptCache[src];
+}
+
+async function extractPdfText(file){
+  if(typeof pdfjsLib === "undefined"){
+    try{
+      await loadImportScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    }catch(e){
+      try{ await loadImportScript("https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"); }
+      catch(e2){ throw new Error("The PDF reader could not be loaded. Check your connection and try again."); }
+    }
+  }
+  if(typeof pdfjsLib === "undefined") throw new Error("The PDF reader could not be loaded. Check your connection and try again.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  const pages = [];
+  for(let n=1; n<=pdf.numPages; n++){
+    const page = await pdf.getPage(n);
+    const content = await page.getTextContent();
+    let line = "";
+    const lines = [];
+    content.items.forEach(item=>{
+      line += item.str + " ";
+      if(item.hasEOL){ lines.push(line.trim()); line = ""; }
+    });
+    if(line.trim()) lines.push(line.trim());
+    pages.push(lines.join("\n"));
+  }
+  return pages.join("\n\n");
+}
+
+async function extractDocxText(file){
+  if(typeof mammoth === "undefined"){
+    try{
+      await loadImportScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+    }catch(e){
+      try{ await loadImportScript("https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"); }
+      catch(e2){ throw new Error("The Word reader could not be loaded. Check your connection and try again."); }
+    }
+  }
+  if(typeof mammoth === "undefined") throw new Error("The Word reader could not be loaded. Check your connection and try again.");
+  const buf = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({arrayBuffer: buf});
+  return result.value || "";
+}
+
+function formHasData(){
+  const d = collectFormData();
+  return Boolean(d.name || d.title || d.email || d.phone || d.summary ||
+    d.skills.length || d.experiences.length || d.educations.length ||
+    certs.length || references.length);
+}
+
+function buildImportPrompt(resumeText){
+  return `Extract the details from the resume text below and return ONLY valid JSON — no markdown fences, no commentary, no explanation before or after. The JSON must match this exact structure:
+
+{
+  "name": "", "title": "", "email": "", "phone": "", "location": "",
+  "linkedin": "", "portfolio": "", "summary": "",
+  "skills": [], "languages": [],
+  "dob": "", "gender": "", "nationality": "", "marital": "", "political": "",
+  "visa": "", "hobbies": "", "cefrLangs": [],
+  "experiences": [{"job":"","company":"","startDate":"","endDate":"","current":false,"details":""}],
+  "educations": [{"degree":"","institute":"","years":"","grade":""}],
+  "certs": [{"name":"","issuer":"","year":""}],
+  "references": [{"name":"","role":"","company":"","phone":"","email":""}]
+}
+
+Rules:
+- Extract only what is actually in the resume. Never invent, guess or embellish anything.
+- Missing fields must be an empty string, an empty array, or false for "current".
+- "title" is the person's professional headline or current job title if stated.
+- "skills" and "languages" are arrays of individual strings. "cefrLangs" entries use "Language:Level" format (for example "English:C2") and only if levels are stated.
+- For each job: dates exactly as written in the resume; if it is their current job, set "current": true and "endDate": "".
+- "details" holds that job's achievement/responsibility bullets, one per line, each line starting with "• ", keeping the original wording and numbers.
+- "summary" is the resume's own profile/summary text if present (maximum 600 characters); otherwise "".
+- Keep the original order of jobs, education and certifications.
+
+Resume text:
+"""
+${resumeText}
+"""`;
+}
+
+function parseImportedResume(raw){
+  let text = (raw || "").trim();
+  text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if(start === -1 || end === -1 || end <= start) throw new Error("No JSON found");
+  const data = JSON.parse(text.slice(start, end + 1));
+  if(!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Not an object");
+  return data;
+}
+
+function applyImportedResume(d){
+  const str = v => (typeof v === "string" ? v.trim() : (v == null ? "" : String(v).trim()));
+  const arr = v => Array.isArray(v) ? v.map(str).filter(Boolean) : [];
+  const set = (id, val) => { const el = document.getElementById(id); if(el) el.value = val; };
+
+  set("name", str(d.name)); set("title", str(d.title)); set("email", str(d.email));
+  set("phone", str(d.phone)); set("location", str(d.location));
+  set("linkedin", str(d.linkedin)); set("portfolio", str(d.portfolio));
+  set("summary", str(d.summary).slice(0, 600));
+  const skills = arr(d.skills), languages = arr(d.languages);
+  set("skills", skills.join(", "));
+  set("languages", languages.join(", "));
+  set("dob", str(d.dob)); set("gender", str(d.gender));
+  set("nationality", str(d.nationality)); set("marital", str(d.marital));
+  set("political", str(d.political)); set("visa", str(d.visa));
+  set("hobbies", str(d.hobbies));
+  set("cefrLangs", arr(d.cefrLangs).join(", "));
+
+  experiences = (Array.isArray(d.experiences) ? d.experiences : []).map(e => ({
+    job: str(e && e.job), company: str(e && e.company),
+    startDate: str(e && e.startDate),
+    endDate: (e && e.current) ? "" : str(e && e.endDate),
+    current: Boolean(e && e.current),
+    details: Array.isArray(e && e.details) ? e.details.map(str).filter(Boolean).join("\n") : str(e && e.details),
+  })).filter(e => !isExperienceEmpty(e));
+
+  educations = (Array.isArray(d.educations) ? d.educations : []).map(e => ({
+    degree: str(e && e.degree), institute: str(e && e.institute),
+    years: str(e && e.years), grade: str(e && e.grade),
+  })).filter(e => !isEducationEmpty(e));
+
+  certs = (Array.isArray(d.certs) ? d.certs : []).map(c => ({
+    name: str(c && c.name), issuer: str(c && c.issuer), year: str(c && c.year),
+  })).filter(c => c.name || c.issuer || c.year);
+
+  references = (Array.isArray(d.references) ? d.references : []).map(r => ({
+    name: str(r && r.name), role: str(r && r.role), company: str(r && r.company),
+    phone: str(r && r.phone), email: str(r && r.email),
+  })).filter(r => r.name || r.role || r.company || r.phone || r.email);
+
+  renderExperienceInputs(); renderEducationInputs();
+  renderCertInputs(); renderReferenceInputs();
+  updateCounter(); generateResume();
+  return { jobs: experiences.length, education: educations.length, skills: skills.length };
+}
+
+async function importResume(event){
+  const input = event.target;
+  const file = input.files && input.files[0];
+  if(!file || importBusy){ input.value = ""; return; }
+  /* Note: the input is cleared in the finally block below, after the
+     file has been read — clearing it first can invalidate the File. */
+
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if(!["pdf","docx","txt"].includes(ext)){
+    input.value = "";
+    setImportStatus("That file type is not supported. Please choose a PDF, Word (.docx) or text (.txt) resume.", "error");
+    return;
+  }
+  if(formHasData() &&
+     !confirm("Importing will replace the details currently in the form. Continue?")){
+    input.value = "";
+    setImportStatus("");
+    return;
+  }
+
+  const btn = document.getElementById("importResumeBtn");
+  importBusy = true;
+  btn.disabled = true;
+  btn.textContent = "⏳ Importing…";
+  try{
+    setImportStatus("Reading file…");
+    let text = "";
+    try{
+      if(ext === "pdf") text = await extractPdfText(file);
+      else if(ext === "docx") text = await extractDocxText(file);
+      else text = await file.text();
+    }catch(readErr){
+      if(/could not be loaded/.test(readErr.message || "")) throw readErr;
+      throw new Error("We could not read that file. It may be damaged or password-protected — please try another copy.");
+    }
+
+    text = (text || "").replace(/\r\n/g, "\n").trim();
+    if(text.length < 100){
+      throw new Error("We could not find enough readable text in that file. If it is a scanned image PDF, please try a text-based PDF, a Word file, or paste your details in manually.");
+    }
+    let truncated = false;
+    if(text.length > 12000){ text = text.slice(0, 12000); truncated = true; }
+
+    setImportStatus("Extracting details with AI…");
+    const controller = new AbortController();
+    const timeoutId = setTimeout(()=>controller.abort(), 60000);
+    let data;
+    try{
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        signal: controller.signal,
+        body: JSON.stringify({
+          prompt: buildImportPrompt(text),
+          systemPrompt: "You extract structured data from resumes. Return ONLY valid JSON matching the requested structure, with no markdown fences and no commentary. Extract only what is present; never invent details."
+        })
+      });
+      const payload = await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(payload.error || "Worker error " + response.status);
+      try{ data = parseImportedResume(payload.text || ""); }
+      catch(parseErr){ throw new Error("The AI could not structure that resume. Please try again."); }
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const counts = applyImportedResume(data);
+    const note = truncated ? " (Long resume — only the first part was read, so check nothing is missing.)" : "";
+    setImportStatus(`Details imported — review and edit below. Imported ${counts.jobs} job${counts.jobs===1?"":"s"}, ${counts.education} education entr${counts.education===1?"y":"ies"}, ${counts.skills} skill${counts.skills===1?"":"s"}.${note}`, "success");
+    showToast("📄 Resume imported — review your details below.");
+    document.querySelector(".form-section-title").scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(e){
+    const msg = e.name === "AbortError"
+      ? "The AI took too long to respond (over 60 seconds). Your form has not been changed — please try again."
+      : (e.message && e.message.length > 20
+          ? e.message + " Your form has not been changed."
+          : "Sorry, we could not import that file. Your form has not been changed — please try again or fill the form in manually.");
+    setImportStatus(msg, "error");
+    showToast("❌ Import failed — your form is unchanged.", true);
+  } finally {
+    importBusy = false;
+    input.value = ""; /* allow re-choosing the same file later */
+    btn.disabled = false;
+    btn.textContent = "📄 Upload your existing resume";
+  }
 }
 
 /* ════════════════════════════════════════
