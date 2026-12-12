@@ -2309,6 +2309,44 @@ function applyImportedResume(d){
   return { jobs: experiences.length, education: educations.length, skills: skills.length };
 }
 
+/* One AI structuring request for the import. Structuring a full
+   resume is slower than writing a summary, so this gets a 120s
+   timeout (Write with AI keeps its own 60s). If the Worker reports
+   busy/rate-limited, retry the same request once after 15s.
+   Timeouts and parse failures are never retried. */
+async function requestImportedResume(text, allowRetry){
+  const controller = new AbortController();
+  const timeoutId = setTimeout(()=>controller.abort(), 120000);
+  let response, payload;
+  try{
+    response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      signal: controller.signal,
+      body: JSON.stringify({
+        prompt: buildImportPrompt(text),
+        systemPrompt: "You extract structured data from resumes. Return ONLY valid JSON matching the requested structure, with no markdown fences and no commentary. Extract only what is present; never invent details."
+      })
+    });
+    payload = await response.json().catch(()=>({}));
+  } finally {
+    clearTimeout(timeoutId);
+  }
+  const errorText = String(payload.error || "");
+  const busy = response.status === 429 || response.status === 503 ||
+    /busy/i.test(errorText) ||
+    (response.ok && /busy/i.test(payload.text || "") && !(payload.text || "").includes("{"));
+  if(busy && allowRetry){
+    setImportStatus("AI is busy — retrying once…");
+    await new Promise(resolve=>setTimeout(resolve, 15000));
+    setImportStatus("Extracting details with AI… this can take up to a minute for longer resumes.");
+    return requestImportedResume(text, false);
+  }
+  if(!response.ok) throw new Error(errorText || "Worker error " + response.status);
+  try{ return parseImportedResume(payload.text || ""); }
+  catch(parseErr){ throw new Error("The AI could not structure that resume. Please try again."); }
+}
+
 async function importResume(event){
   const input = event.target;
   const file = input.files && input.files[0];
@@ -2345,34 +2383,22 @@ async function importResume(event){
       throw new Error("We could not read that file. It may be damaged or password-protected — please try another copy.");
     }
 
-    text = (text || "").replace(/\r\n/g, "\n").trim();
+    /* Collapse excessive whitespace/blank lines (common in PDF
+       extraction) while preserving single line breaks, so the AI
+       gets a shorter, cleaner text to structure. */
+    text = (text || "").replace(/\r\n/g, "\n")
+      .replace(/[ \t]+/g, " ")
+      .replace(/ ?\n ?/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
     if(text.length < 100){
       throw new Error("We could not find enough readable text in that file. If it is a scanned image PDF, please try a text-based PDF, a Word file, or paste your details in manually.");
     }
     let truncated = false;
-    if(text.length > 12000){ text = text.slice(0, 12000); truncated = true; }
+    if(text.length > 8000){ text = text.slice(0, 8000); truncated = true; }
 
-    setImportStatus("Extracting details with AI…");
-    const controller = new AbortController();
-    const timeoutId = setTimeout(()=>controller.abort(), 60000);
-    let data;
-    try{
-      const response = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        signal: controller.signal,
-        body: JSON.stringify({
-          prompt: buildImportPrompt(text),
-          systemPrompt: "You extract structured data from resumes. Return ONLY valid JSON matching the requested structure, with no markdown fences and no commentary. Extract only what is present; never invent details."
-        })
-      });
-      const payload = await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error(payload.error || "Worker error " + response.status);
-      try{ data = parseImportedResume(payload.text || ""); }
-      catch(parseErr){ throw new Error("The AI could not structure that resume. Please try again."); }
-    } finally {
-      clearTimeout(timeoutId);
-    }
+    setImportStatus("Extracting details with AI… this can take up to a minute for longer resumes.");
+    const data = await requestImportedResume(text, true);
 
     const counts = applyImportedResume(data);
     const note = truncated ? " (Long resume — only the first part was read, so check nothing is missing.)" : "";
@@ -2381,7 +2407,7 @@ async function importResume(event){
     document.querySelector(".form-section-title").scrollIntoView({behavior:"smooth", block:"start"});
   }catch(e){
     const msg = e.name === "AbortError"
-      ? "The AI took too long to respond (over 60 seconds). Your form has not been changed — please try again."
+      ? "The AI took too long to respond (over 2 minutes). Your form has not been changed — please try again."
       : (e.message && e.message.length > 20
           ? e.message + " Your form has not been changed."
           : "Sorry, we could not import that file. Your form has not been changed — please try again or fill the form in manually.");
