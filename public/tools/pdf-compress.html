@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Compress PDF — Reduce PDF File Size Free | AI Biz Tools</title>
-<meta name="description" content="Compress a PDF to a smaller file size for email and sharing. Choose Strong, Balanced or Light compression. Free, no signup, 100% in your browser.">
+<meta name="description" content="Compress a PDF to a smaller file size for email and sharing. Smart mode keeps text selectable and only shrinks embedded images. Light, Balanced or Strong. Free, no signup, 100% in your browser.">
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -380,7 +380,15 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 .pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
 </style>
 
-<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-compress.html"><meta property="og:type" content="website"><meta property="og:title" content="Compress PDF — Reduce PDF File Size Free | AI Biz Tools"><meta property="og:description" content="Compress a PDF to a smaller file size for email and sharing. Choose Strong, Balanced or Light compression. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-compress.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Compress PDF — Reduce PDF File Size Free | AI Biz Tools"><meta name="twitter:description" content="Compress a PDF to a smaller file size for email and sharing. Choose Strong, Balanced or Light compression. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Compress PDF", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Compress a PDF to a smaller file size for email and sharing. Choose Strong, Balanced or Light compression. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script></head>
+<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-compress.html"><meta property="og:type" content="website"><meta property="og:title" content="Compress PDF — Reduce PDF File Size Free | AI Biz Tools"><meta property="og:description" content="Compress a PDF to a smaller file size for email and sharing. Smart mode keeps text selectable and only shrinks embedded images. Light, Balanced or Strong. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-compress.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Compress PDF — Reduce PDF File Size Free | AI Biz Tools"><meta name="twitter:description" content="Compress a PDF to a smaller file size for email and sharing. Smart mode keeps text selectable and only shrinks embedded images. Light, Balanced or Strong. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Compress PDF", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Compress a PDF to a smaller file size for email and sharing. Smart mode keeps text selectable and only shrinks embedded images. Light, Balanced or Strong. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script><style>
+/* Compress page: only compress controls */
+#extractBtn, #splitBtn, #pngBtn, #selectAllBtn, #selectNoneBtn, .page-card .p-btns { display:none !important; }
+.compress-modes { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+.compress-modes label { color:#e2e8f0; font-size:13.5px; cursor:pointer; display:inline-flex; gap:7px; align-items:center; }
+.compress-note { color:#94a3b8; font-size:12.5px; flex-basis:100%; }
+.scanned-warning { display:none; flex-basis:100%; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.45); color:#fcd34d; border-radius:10px; padding:10px 14px; font-size:13px; }
+</style>
+</head>
 <body>
 
 <header class="main-header">
@@ -416,7 +424,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 <section class="page-hero">
     <div class="badge">🗜️ FREE COMPRESS PDF — NO SIGNUP</div>
     <h1>Compress Your PDF <span>to a Smaller Size</span></h1>
-    <p>Compression is already switched on. Pick a level — Strong for the smallest file, Light for best quality — then download.</p>
+    <p>Smart compression keeps your text selectable and only shrinks embedded images. Pick Light, Balanced or Strong, then download — if it cannot get smaller, you get your original back.</p>
 </section>
 
 <main class="editor-wrap">
@@ -424,7 +432,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <div class="drop-zone" id="dropZone">
         <div class="big">📄</div>
         <h3>Drop a PDF here to reduce its file size</h3>
-        <p>or click to browse — best for scanned or image-heavy PDFs</p>
+        <p>or click to browse — text stays selectable; only embedded images are shrunk</p>
         <input type="file" id="fileInput" accept="application/pdf" multiple hidden>
     </div>
     <div id="fileChips"></div>
@@ -440,30 +448,38 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     <div class="actions" id="actionsPanel">
         <div class="act-row">
             <span class="lbl">Download</span>
-            <button class="btn btn-primary btn-sm" id="downloadBtn">⬇ Download Compressed PDF</button>
+            <button class="btn btn-primary btn-sm" id="downloadBtn">🗜 Compress PDF</button>
             <button class="btn btn-ghost btn-sm" id="extractBtn">✂ Extract selected → PDF</button>
             <button class="btn btn-ghost btn-sm" id="splitBtn">📄 One PDF per page</button>
             <button class="btn btn-ghost btn-sm" id="pngBtn">🖼 Pages → PNG images</button>
         </div>
         <div class="act-row">
-            <span class="lbl">Enhance</span>
-            <button class="btn btn-ghost btn-sm" id="pageNumToggle">🔢 Page numbers: Off</button>
-            <select class="act-select" id="pageNumPos">
+            <span class="lbl" style="display:none">Enhance</span>
+            <button class="btn btn-ghost btn-sm" id="pageNumToggle" style="display:none">🔢 Page numbers: Off</button>
+            <select class="act-select" id="pageNumPos" style="display:none">
                 <option value="br">Bottom right</option>
                 <option value="bc">Bottom centre</option>
                 <option value="bl">Bottom left</option>
             </select>
-            <input class="act-input" id="watermarkInput" type="text" placeholder="Watermark text (optional)" maxlength="40">
+            <input class="act-input" id="watermarkInput" style="display:none" type="text" placeholder="Watermark text (optional)" maxlength="40">
         </div>
         <div class="act-row">
-            <span class="lbl">Compress</span>
-            <button class="btn btn-ghost btn-sm" id="compressToggle">🗜 Compress: On</button>
-            <select class="act-select" id="compressLevel">
-                <option value="0.5">Strong (smallest file)</option>
-                <option value="0.7" selected>Balanced</option>
-                <option value="0.9">Light (best quality)</option>
+            <span class="lbl">Mode</span>
+            <div class="compress-modes">
+                <label><input type="radio" name="compressMode" value="smart" checked> Smart compress (keeps text selectable)</label>
+                <label><input type="radio" name="compressMode" value="scanned"> Scanned PDF mode</label>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="compressToggle" style="display:none">🗜 Compress: On</button>
+        </div>
+        <div class="act-row">
+            <span class="lbl">Level</span>
+            <select class="act-select" id="compressLevel" aria-label="Compression level">
+                <option value="light">Light (best quality)</option>
+                <option value="balanced" selected>Balanced (recommended)</option>
+                <option value="strong">Strong (smallest file)</option>
             </select>
-            <span style="color:#64748b;font-size:12px;">Compress rebuilds pages as images — best for scanned PDFs.</span>
+            <span class="compress-note" id="compressLevelNote"></span>
+            <div class="scanned-warning" id="scannedWarning">⚠ Scanned mode rebuilds every page as an image — text will <b>not</b> be selectable afterwards. Use it only for scanned documents where Smart mode cannot shrink the file.</div>
         </div>
         <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
     </div>
@@ -519,7 +535,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     var sources = {};   // id -> {id, name, kind, libDoc, jsDoc, pageCount, imgBytes, imgType, imgW, imgH, size}
     var pages = [];     // {srcId, pageIndex, rotation, selected, thumb}
     var srcSeq = 0;
-    var opts = { pageNumbers: false, compress: true };
+    var opts = { pageNumbers: false, compress: false };
     var TOOL_SUFFIX = 'compressed';
     var TOOL_IMAGE_FORMAT = 'png';
 
@@ -596,7 +612,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         try { jsDoc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise; } catch (e) { jsDoc = null; }
         var id = 'src' + (++srcSeq);
         var count = libDoc.getPageCount();
-        sources[id] = { id: id, name: file.name, kind: 'pdf', libDoc: libDoc, jsDoc: jsDoc, pageCount: count, size: file.size };
+        sources[id] = { id: id, name: file.name, kind: 'pdf', libDoc: libDoc, jsDoc: jsDoc, pageCount: count, size: file.size, bytes: new Uint8Array(buf) };
         for (var i = 0; i < count; i++) {
             var thumb = await renderThumb(sources[id], i);
             pages.push({ srcId: id, pageIndex: i, rotation: 0, selected: false, thumb: thumb });
@@ -905,7 +921,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     }
 
     document.getElementById('downloadBtn').addEventListener('click', function () {
-        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your PDF has been downloaded.');
+        runCompress();
     });
     document.getElementById('extractBtn').addEventListener('click', function () {
         var sel = pages.filter(function (p) { return p.selected; });
@@ -999,6 +1015,282 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         }
         busy = false;
     });
+
+    // ---------- Compress PDF (smart + scanned modes) ----------
+    // Smart mode preserves text/vectors/links: it only downsamples and
+    // re-encodes embedded raster images, in place, via pdf-lib internals.
+    // Anything it cannot handle safely is skipped untouched, never corrupted.
+    var COMPRESS_LEVELS = {
+        light:    { maxDim: 2000, quality: 0.85, label: 'Light',
+                    note: 'Light — best quality, modest saving. Images up to 2000px, gentle re-encoding.' },
+        balanced: { maxDim: 1600, quality: 0.72, label: 'Balanced',
+                    note: 'Balanced (recommended) — much smaller files, quality still good for screen and email. Images up to 1600px.' },
+        strong:   { maxDim: 1100, quality: 0.55, label: 'Strong',
+                    note: 'Strong — smallest file. Images up to 1100px; photos may look softer when zoomed in.' }
+    };
+    function compressLevel() {
+        var sel = document.getElementById('compressLevel');
+        return COMPRESS_LEVELS[sel && sel.value] || COMPRESS_LEVELS.balanced;
+    }
+    function yieldToUi() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+    async function canvasToJpeg(canvas, quality) {
+        var blob = await new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', quality); });
+        if (!blob) throw new Error('image encoding failed');
+        return new Uint8Array(await blob.arrayBuffer());
+    }
+    async function encodeBitmapAsJpeg(bitmap, maxDim, quality) {
+        var scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        var w = Math.max(1, Math.round(bitmap.width * scale));
+        var h = Math.max(1, Math.round(bitmap.height * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(bitmap, 0, 0, w, h);
+        return { bytes: await canvasToJpeg(canvas, quality), width: w, height: h };
+    }
+    async function decodeJpegBytes(bytes) {
+        var blob = new Blob([bytes], { type: 'image/jpeg' });
+        if (window.createImageBitmap) return await createImageBitmap(blob);
+        var url = URL.createObjectURL(blob);
+        try {
+            return await new Promise(function (res, rej) {
+                var img = new Image();
+                img.onload = function () { res(img); };
+                img.onerror = rej;
+                img.src = url;
+            });
+        } finally { /* URL revoked by caller timing; keep simple */ }
+    }
+    // Raw (FlateDecode) pixels -> canvas. components: 3 = RGB, 1 = grey.
+    async function encodeRawPixelsAsJpeg(raw, width, height, components, maxDim, quality) {
+        if (raw.length < width * height * components) throw new Error('short image data');
+        var canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        var ctx = canvas.getContext('2d');
+        var imgData = ctx.createImageData(width, height);
+        var px = imgData.data;
+        for (var i = 0, j = 0; i < width * height; i++, j += 4) {
+            if (components === 3) {
+                px[j] = raw[i * 3]; px[j + 1] = raw[i * 3 + 1]; px[j + 2] = raw[i * 3 + 2];
+            } else {
+                px[j] = px[j + 1] = px[j + 2] = raw[i];
+            }
+            px[j + 3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return encodeBitmapAsJpeg(canvas, maxDim, quality);
+    }
+
+    function pdfNameStr(dict, key) {
+        try {
+            var v = dict.get(PDFLib.PDFName.of(key));
+            return v ? v.toString() : '';
+        } catch (e) { return ''; }
+    }
+    function pdfNum(dict, key) {
+        try {
+            var v = dict.get(PDFLib.PDFName.of(key));
+            return v && v.asNumber ? v.asNumber() : NaN;
+        } catch (e) { return NaN; }
+    }
+
+    // Returns {bytes, recompressed, skipped, images} or throws friendly errors.
+    async function smartCompressPdf(inputBytes, level, onProgress) {
+        var doc;
+        try {
+            doc = await PDFLib.PDFDocument.load(inputBytes, { ignoreEncryption: false });
+        } catch (err) {
+            if (/encrypt/i.test(err.message || '')) {
+                throw new Error('This PDF is password-protected, so it cannot be compressed here. Remove the password first (for example with our Unlock tool, on files you own), then try again.');
+            }
+            throw new Error('This PDF could not be opened — it may be corrupted or incomplete. Try our Repair tool, or choose a different file.');
+        }
+        if (!doc.getPageCount()) throw new Error('This PDF has no pages, so there is nothing to compress.');
+
+        // Collect image XObjects first so progress has a total.
+        var images = [];
+        doc.context.indirectObjects.forEach(function (obj) {
+            if (!obj || !obj.dict || !obj.getContents) return;
+            if (pdfNameStr(obj.dict, 'Subtype') === '/Image') images.push(obj);
+        });
+
+        var recompressed = 0, skipped = 0;
+        for (var i = 0; i < images.length; i++) {
+            var obj = images[i], dict = obj.dict;
+            if (onProgress) onProgress(i, images.length);
+            await yieldToUi();
+            try {
+                var width = pdfNum(dict, 'Width'), height = pdfNum(dict, 'Height');
+                var bpc = pdfNum(dict, 'BitsPerComponent');
+                var filter = pdfNameStr(dict, 'Filter');
+                var colourSpace = pdfNameStr(dict, 'ColorSpace');
+                var hasMask = !!dict.get(PDFLib.PDFName.of('SMask')) || pdfNameStr(dict, 'ImageMask') === 'true';
+                var components = colourSpace === '/DeviceRGB' ? 3 : (colourSpace === '/DeviceGray' ? 1 : 0);
+                var streamBytes = obj.getContents();
+                // Skip anything we cannot re-encode safely: masks/transparency,
+                // CMYK/ICC/indexed colour, non-8-bit, JBIG2/JPX/CCITT, tiny images.
+                if (hasMask || !components || bpc !== 8 || !width || !height ||
+                    (filter !== '/DCTDecode' && filter !== '/FlateDecode' && filter !== '') ||
+                    streamBytes.length < 10240) { skipped++; continue; }
+
+                var encoded;
+                if (filter === '/DCTDecode') {
+                    var bitmap = await decodeJpegBytes(streamBytes);
+                    encoded = await encodeBitmapAsJpeg(bitmap, level.maxDim, level.quality);
+                    if (bitmap.close) bitmap.close();
+                } else {
+                    var raw = PDFLib.decodePDFRawStream(obj).decode(); // pdf-lib applies Flate + predictors
+                    encoded = await encodeRawPixelsAsJpeg(raw, width, height, components, level.maxDim, level.quality);
+                }
+                // Only replace when genuinely smaller.
+                if (encoded.bytes.length >= streamBytes.length) { skipped++; continue; }
+                obj.contents = encoded.bytes;
+                dict.set(PDFLib.PDFName.of('Width'), PDFLib.PDFNumber.of(encoded.width));
+                dict.set(PDFLib.PDFName.of('Height'), PDFLib.PDFNumber.of(encoded.height));
+                dict.set(PDFLib.PDFName.of('Length'), PDFLib.PDFNumber.of(encoded.bytes.length));
+                dict.set(PDFLib.PDFName.of('Filter'), PDFLib.PDFName.of('DCTDecode'));
+                dict.set(PDFLib.PDFName.of('ColorSpace'), PDFLib.PDFName.of('DeviceRGB'));
+                dict.set(PDFLib.PDFName.of('BitsPerComponent'), PDFLib.PDFNumber.of(8));
+                dict.delete(PDFLib.PDFName.of('DecodeParms'));
+                dict.delete(PDFLib.PDFName.of('Decode'));
+                recompressed++;
+            } catch (e) {
+                skipped++; // one bad image never kills the whole job
+            }
+        }
+        if (onProgress) onProgress(images.length, images.length);
+        var out = await doc.save();
+        return { bytes: out, recompressed: recompressed, skipped: skipped, images: images.length };
+    }
+
+    // Scanned mode: the old rasterise-every-page behaviour, kept as an option.
+    async function scannedCompressPdf(subset, level, onProgress) {
+        var out = await PDFLib.PDFDocument.create();
+        for (var i = 0; i < subset.length; i++) {
+            var p = subset[i], src = sources[p.srcId];
+            if (onProgress) onProgress(i, subset.length);
+            await yieldToUi();
+            if (src.kind === 'image') { await embedImagePage(out, p); continue; }
+            if (!src.jsDoc) throw new Error('A page could not be rendered for scanned mode. Try Smart mode instead.');
+            var page = await src.jsDoc.getPage(p.pageIndex + 1);
+            var rot = (page.rotate + p.rotation) % 360;
+            var vp1 = page.getViewport({ scale: 1, rotation: rot });
+            var scale = level.maxDim / Math.max(vp1.width, vp1.height);
+            var vp = page.getViewport({ scale: scale, rotation: rot });
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.floor(vp.width));
+            canvas.height = Math.max(1, Math.floor(vp.height));
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            var jpg = await canvasToJpeg(canvas, level.quality);
+            var img = await out.embedJpg(jpg);
+            var pg = out.addPage([vp1.width, vp1.height]); // original page size kept
+            pg.drawImage(img, { x: 0, y: 0, width: vp1.width, height: vp1.height });
+        }
+        if (onProgress) onProgress(subset.length, subset.length);
+        return out.save();
+    }
+
+    function isUntouchedSinglePdf() {
+        if (!pages.length) return null;
+        var src = sources[pages[0].srcId];
+        if (!src || src.kind !== 'pdf' || !src.bytes) return null;
+        if (pages.length !== src.pageCount) return null;
+        for (var i = 0; i < pages.length; i++) {
+            if (pages[i].srcId !== src.id || pages[i].pageIndex !== i || pages[i].rotation) return null;
+        }
+        return src;
+    }
+
+    async function runCompress() {
+        if (busy) return;
+        if (!pages.length) { setStatus('Add a PDF first, then compress it.', true); return; }
+        var level = compressLevel();
+        var modeEl = document.querySelector('input[name="compressMode"]:checked');
+        var mode = modeEl ? modeEl.value : 'smart';
+        var untouched = isUntouchedSinglePdf();
+        var originalSize = untouched ? untouched.size : sourceTotalSize(pages);
+        busy = true;
+        setStatus(mode === 'smart'
+            ? 'Compressing… keeping your text and layout, shrinking embedded images only.'
+            : 'Compressing in scanned mode… rebuilding each page as an image.');
+        setProgress(2);
+        try {
+            var resultBytes, detail = '';
+            if (mode === 'smart') {
+                var inputBytes;
+                if (untouched) {
+                    inputBytes = untouched.bytes;
+                } else {
+                    // Pages were reordered/removed or several files: rebuild a
+                    // text-preserving copy first, then shrink its images.
+                    inputBytes = await buildPdf(pages.slice(), false);
+                }
+                var res = await smartCompressPdf(inputBytes, level, function (done, total) {
+                    setProgress(total ? 5 + (done / total) * 85 : 50);
+                    if (total) setStatus('Compressing… image ' + Math.min(done + 1, total) + ' of ' + total + ' checked.');
+                });
+                resultBytes = res.bytes;
+                detail = res.images
+                    ? ' ' + res.recompressed + ' of ' + res.images + ' embedded image' + (res.images === 1 ? '' : 's') +
+                      ' recompressed' + (res.skipped ? ', ' + res.skipped + ' left untouched (already small or unsupported type)' : '') +
+                      '. Text stays selectable.'
+                    : ' No embedded images were found to shrink.';
+            } else {
+                resultBytes = await scannedCompressPdf(pages.slice(), level, function (done, total) {
+                    setProgress(5 + (done / total) * 85);
+                    setStatus('Compressing in scanned mode… page ' + Math.min(done + 1, total) + ' of ' + total + '.');
+                });
+                detail = ' Scanned mode: pages are now images, so text is not selectable.';
+            }
+            setProgress(100);
+            setTimeout(function () { setProgress(null); }, 600);
+
+            if (originalSize && resultBytes.length >= originalSize) {
+                // Quick win: never hand back a bigger file.
+                if (untouched) {
+                    download(untouched.bytes, untouched.name);
+                    setStatus('Already optimised — compression could not make this file smaller (' +
+                        fmtSize(originalSize) + '), so we returned your original unchanged.' + detail);
+                } else {
+                    var keepName = outName(pages, TOOL_SUFFIX);
+                    download(resultBytes, keepName);
+                    setStatus('Downloaded ' + keepName + ' (' + fmtSize(resultBytes.length) + '). Note: this is not smaller than your original files (' +
+                        fmtSize(originalSize) + ') — they were already well optimised.' + detail);
+                }
+            } else {
+                var filename = outName(pages, TOOL_SUFFIX);
+                download(resultBytes, filename);
+                var saved = originalSize ? Math.round((1 - resultBytes.length / originalSize) * 100) : 0;
+                setStatus('Done! Downloaded ' + filename + ' — ' + fmtSize(originalSize) + ' → ' +
+                    fmtSize(resultBytes.length) + (saved > 0 ? ' (' + saved + '% smaller)' : '') + '.' + detail);
+            }
+        } catch (err) {
+            setProgress(null);
+            setStatus(err && err.message ? err.message : 'Something went wrong while compressing. Please try a different file.', true);
+        }
+        busy = false;
+    }
+
+    // Mode/level explanation + scanned warning wiring
+    (function wireCompressUi() {
+        var note = document.getElementById('compressLevelNote');
+        var warn = document.getElementById('scannedWarning');
+        function refresh() {
+            if (note) note.textContent = compressLevel().note;
+            var modeEl = document.querySelector('input[name="compressMode"]:checked');
+            if (warn) warn.style.display = (modeEl && modeEl.value === 'scanned') ? 'block' : 'none';
+        }
+        var sel = document.getElementById('compressLevel');
+        if (sel) sel.addEventListener('change', refresh);
+        document.querySelectorAll('input[name="compressMode"]').forEach(function (r) {
+            r.addEventListener('change', refresh);
+        });
+        refresh();
+    })();
 
     // Warm up the libraries so the first real click is fast
     ensureLibs();
