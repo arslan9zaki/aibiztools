@@ -380,7 +380,12 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 .pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
 </style>
 
-<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-watermark.html"><meta property="og:type" content="website"><meta property="og:title" content="Add Watermark to PDF Free | AI Biz Tools"><meta property="og:description" content="Add a text watermark across every page of your PDF — for example CONFIDENTIAL or DRAFT. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-watermark.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Add Watermark to PDF Free | AI Biz Tools"><meta name="twitter:description" content="Add a text watermark across every page of your PDF — for example CONFIDENTIAL or DRAFT. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Add Watermark", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Add a text watermark across every page of your PDF — for example CONFIDENTIAL or DRAFT. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script></head>
+<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-watermark.html"><meta property="og:type" content="website"><meta property="og:title" content="Add Watermark to PDF Free | AI Biz Tools"><meta property="og:description" content="Add a text watermark across every page of your PDF — for example CONFIDENTIAL or DRAFT. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-watermark.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Add Watermark to PDF Free | AI Biz Tools"><meta name="twitter:description" content="Add a text watermark across every page of your PDF — for example CONFIDENTIAL or DRAFT. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Add Watermark", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Add a text watermark across every page of your PDF — for example CONFIDENTIAL or DRAFT. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script><style>
+/* Per-tool control set: watermark */
+#extractBtn, #splitBtn, #pngBtn, #selectAllBtn, #selectNoneBtn, #pageNumToggle, #pageNumPos, .row-compress { display:none !important; }
+.page-card .p-btns:empty { display:none; }
+</style>
+</head>
 <body>
 
 <header class="main-header">
@@ -438,15 +443,15 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     </div>
 
     <div class="actions" id="actionsPanel">
-        <div class="act-row">
+        <div class="act-row row-download">
             <span class="lbl">Download</span>
             <button class="btn btn-primary btn-sm" id="downloadBtn">⬇ Download Watermarked PDF</button>
             <button class="btn btn-ghost btn-sm" id="extractBtn">✂ Extract selected → PDF</button>
             <button class="btn btn-ghost btn-sm" id="splitBtn">📄 One PDF per page</button>
             <button class="btn btn-ghost btn-sm" id="pngBtn">🖼 Pages → PNG images</button>
         </div>
-        <div class="act-row">
-            <span class="lbl">Enhance</span>
+        <div class="act-row row-enhance">
+            <span class="lbl">Watermark</span>
             <button class="btn btn-ghost btn-sm" id="pageNumToggle">🔢 Page numbers: Off</button>
             <select class="act-select" id="pageNumPos">
                 <option value="br">Bottom right</option>
@@ -454,8 +459,23 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 <option value="bl">Bottom left</option>
             </select>
             <input class="act-input" id="watermarkInput" type="text" placeholder="e.g. CONFIDENTIAL — type your watermark here" maxlength="40">
+            <select class="act-select" id="watermarkOpacity" aria-label="Watermark opacity">
+                <option value="0.10">Faint</option>
+                <option value="0.16" selected>Medium</option>
+                <option value="0.28">Strong</option>
+            </select>
+            <select class="act-select" id="watermarkSize" aria-label="Watermark size">
+                <option value="0.7">Small</option>
+                <option value="1" selected>Medium</option>
+                <option value="1.4">Large</option>
+            </select>
+            <select class="act-select" id="watermarkAngle" aria-label="Watermark angle">
+                <option value="45" selected>Diagonal</option>
+                <option value="0">Horizontal</option>
+                <option value="-45">Diagonal ↘</option>
+            </select>
         </div>
-        <div class="act-row">
+        <div class="act-row row-compress">
             <span class="lbl">Compress</span>
             <button class="btn btn-ghost btn-sm" id="compressToggle">🗜 Compress: Off</button>
             <select class="act-select" id="compressLevel">
@@ -571,6 +591,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         var ok = await ensureLibs();
         if (!ok) { setStatus('The PDF engine could not be loaded. Please check your connection and refresh the page.', true); return; }
         setStatus('Loading files…');
+        var loadErrors = [];
         for (var f = 0; f < files.length; f++) {
             var file = files[f];
             try {
@@ -579,13 +600,13 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 } else if (/^image\//.test(file.type)) {
                     await addImage(file);
                 } else {
-                    setStatus('"' + file.name + '" is not a PDF or image file.', true);
+                    loadErrors.push('"' + file.name + '" is not a PDF or image file.');
                 }
             } catch (err) {
-                setStatus('Could not read "' + file.name + '" — it may be corrupted or password-protected.', true);
+                loadErrors.push('Could not read "' + file.name + '" — it may be corrupted or password-protected.');
             }
         }
-        setStatus(pages.length ? '' : statusEl.textContent);
+        setStatus(loadErrors.join(' '), loadErrors.length > 0);
         render();
     }
 
@@ -683,7 +704,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             var src = sources[p.srcId];
             var card = document.createElement('div');
             card.className = 'page-card' + (p.selected ? ' selected' : '');
-            card.draggable = true;
+            card.draggable = false;
             card.dataset.idx = idx;
 
             var num = document.createElement('span'); num.className = 'p-num'; num.textContent = idx + 1;
@@ -710,7 +731,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             card.appendChild(label);
 
             var btns = document.createElement('div'); btns.className = 'p-btns';
-            [['rot', '⟳', 'Rotate 90°'], ['dup', '⧉', 'Duplicate'], ['up', '↑', 'Move up'], ['down', '↓', 'Move down'], ['del', '✕', 'Remove']]
+            []
                 .forEach(function (def) {
                     var b = document.createElement('button');
                     b.textContent = def[1]; b.title = def[2];
@@ -729,7 +750,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 });
             card.appendChild(btns);
 
-            card.addEventListener('click', function () { p.selected = !p.selected; render(); });
+            /* selection not used by this tool */
 
             card.addEventListener('dragstart', function (e) {
                 card.classList.add('dragging');
@@ -857,11 +878,12 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 bp.drawText(txt, { x: x, y: 24, size: 9, font: font, color: PDFLib.rgb(0.45, 0.45, 0.45) });
             }
             if (wmText && font) {
-                var wsize = Math.max(28, Math.min(72, w / 9));
+                var _wscale = parseFloat((document.getElementById('watermarkSize') || {}).value || '1');
+                var wsize = Math.max(20, Math.min(110, (w / 9) * _wscale));
                 var wtw = font.widthOfTextAtSize(wmText, wsize);
                 bp.drawText(wmText, {
                     x: (w - wtw) / 2, y: h / 2 - wsize / 2, size: wsize, font: font,
-                    color: PDFLib.rgb(0.55, 0.55, 0.6), opacity: 0.16, rotate: PDFLib.degrees(45)
+                    color: PDFLib.rgb(0.55, 0.55, 0.6), opacity: parseFloat((document.getElementById('watermarkOpacity') || {}).value || '0.16'), rotate: PDFLib.degrees(parseFloat((document.getElementById('watermarkAngle') || {}).value || '45'))
                 });
             }
         }
@@ -905,7 +927,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     }
 
     document.getElementById('downloadBtn').addEventListener('click', function () {
-        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your PDF has been downloaded.');
+        var _wm = document.getElementById('watermarkInput').value.trim(); if (!_wm) { setStatus('Type your watermark text first — for example CONFIDENTIAL.', true); document.getElementById('watermarkInput').focus(); return; } if (/[^\u0000-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2026\u20AC]/.test(_wm)) { setStatus('Watermark text currently supports Latin letters only — Urdu, Arabic and Hindi text cannot be stamped yet, so nothing was downloaded.', true); return; }
+        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your watermarked PDF has been downloaded.');
     });
     document.getElementById('extractBtn').addEventListener('click', function () {
         var sel = pages.filter(function (p) { return p.selected; });

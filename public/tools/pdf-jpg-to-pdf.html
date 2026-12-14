@@ -380,7 +380,12 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 .pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
 </style>
 
-<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-jpg-to-pdf.html"><meta property="og:type" content="website"><meta property="og:title" content="JPG to PDF — Convert Images to PDF Free | AI Biz Tools"><meta property="og:description" content="Convert JPG, PNG and WebP images into a single PDF. Drag images into order, then download. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-jpg-to-pdf.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JPG to PDF — Convert Images to PDF Free | AI Biz Tools"><meta name="twitter:description" content="Convert JPG, PNG and WebP images into a single PDF. Drag images into order, then download. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "JPG to PDF", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Convert JPG, PNG and WebP images into a single PDF. Drag images into order, then download. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script></head>
+<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-jpg-to-pdf.html"><meta property="og:type" content="website"><meta property="og:title" content="JPG to PDF — Convert Images to PDF Free | AI Biz Tools"><meta property="og:description" content="Convert JPG, PNG and WebP images into a single PDF. Drag images into order, then download. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-jpg-to-pdf.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JPG to PDF — Convert Images to PDF Free | AI Biz Tools"><meta name="twitter:description" content="Convert JPG, PNG and WebP images into a single PDF. Drag images into order, then download. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "JPG to PDF", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Convert JPG, PNG and WebP images into a single PDF. Drag images into order, then download. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script><style>
+/* Per-tool control set: jpg-to-pdf */
+#extractBtn, #splitBtn, #pngBtn, #selectAllBtn, #selectNoneBtn, .row-enhance, .row-compress { display:none !important; }
+.page-card .p-btns:empty { display:none; }
+</style>
+</head>
 <body>
 
 <header class="main-header">
@@ -438,14 +443,14 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     </div>
 
     <div class="actions" id="actionsPanel">
-        <div class="act-row">
+        <div class="act-row row-download">
             <span class="lbl">Download</span>
-            <button class="btn btn-primary btn-sm" id="downloadBtn">⬇ Download PDF from Images</button>
+            <button class="btn btn-primary btn-sm" id="downloadBtn">🖼️ Create PDF from Images</button>
             <button class="btn btn-ghost btn-sm" id="extractBtn">✂ Extract selected → PDF</button>
             <button class="btn btn-ghost btn-sm" id="splitBtn">📄 One PDF per page</button>
             <button class="btn btn-ghost btn-sm" id="pngBtn">🖼 Pages → PNG images</button>
         </div>
-        <div class="act-row">
+        <div class="act-row row-enhance">
             <span class="lbl">Enhance</span>
             <button class="btn btn-ghost btn-sm" id="pageNumToggle">🔢 Page numbers: Off</button>
             <select class="act-select" id="pageNumPos">
@@ -455,7 +460,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             </select>
             <input class="act-input" id="watermarkInput" type="text" placeholder="Watermark text (optional)" maxlength="40">
         </div>
-        <div class="act-row">
+        <div class="act-row row-compress">
             <span class="lbl">Compress</span>
             <button class="btn btn-ghost btn-sm" id="compressToggle">🗜 Compress: Off</button>
             <select class="act-select" id="compressLevel">
@@ -571,6 +576,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         var ok = await ensureLibs();
         if (!ok) { setStatus('The PDF engine could not be loaded. Please check your connection and refresh the page.', true); return; }
         setStatus('Loading files…');
+        var loadErrors = [];
         for (var f = 0; f < files.length; f++) {
             var file = files[f];
             try {
@@ -579,13 +585,13 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 } else if (/^image\//.test(file.type)) {
                     await addImage(file);
                 } else {
-                    setStatus('"' + file.name + '" is not a PDF or image file.', true);
+                    loadErrors.push('"' + file.name + '" is not a PDF or image file.');
                 }
             } catch (err) {
-                setStatus('Could not read "' + file.name + '" — it may be corrupted or password-protected.', true);
+                loadErrors.push('Could not read "' + file.name + '" — it may be corrupted or password-protected.');
             }
         }
-        setStatus(pages.length ? '' : statusEl.textContent);
+        setStatus(loadErrors.join(' '), loadErrors.length > 0);
         render();
     }
 
@@ -710,7 +716,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             card.appendChild(label);
 
             var btns = document.createElement('div'); btns.className = 'p-btns';
-            [['rot', '⟳', 'Rotate 90°'], ['dup', '⧉', 'Duplicate'], ['up', '↑', 'Move up'], ['down', '↓', 'Move down'], ['del', '✕', 'Remove']]
+            [['up', '↑', 'Move up'], ['down', '↓', 'Move down'], ['del', '✕', 'Remove']]
                 .forEach(function (def) {
                     var b = document.createElement('button');
                     b.textContent = def[1]; b.title = def[2];
@@ -729,7 +735,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 });
             card.appendChild(btns);
 
-            card.addEventListener('click', function () { p.selected = !p.selected; render(); });
+            /* selection not used by this tool */
 
             card.addEventListener('dragstart', function (e) {
                 card.classList.add('dragging');
@@ -905,7 +911,8 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     }
 
     document.getElementById('downloadBtn').addEventListener('click', function () {
-        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your PDF has been downloaded.');
+        if (!pages.some(function (p) { return sources[p.srcId].kind === 'image'; })) { setStatus('Add at least one JPG, PNG or WebP image first.', true); return; }
+        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your PDF from images has been downloaded.');
     });
     document.getElementById('extractBtn').addEventListener('click', function () {
         var sel = pages.filter(function (p) { return p.selected; });

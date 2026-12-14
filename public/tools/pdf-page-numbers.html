@@ -380,7 +380,12 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
 .pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
 </style>
 
-<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-page-numbers.html"><meta property="og:type" content="website"><meta property="og:title" content="Add Page Numbers to PDF Free | AI Biz Tools"><meta property="og:description" content="Add “Page X of Y” numbers to every page of your PDF — bottom left, centre or right. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-page-numbers.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Add Page Numbers to PDF Free | AI Biz Tools"><meta name="twitter:description" content="Add “Page X of Y” numbers to every page of your PDF — bottom left, centre or right. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Add Page Numbers", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Add “Page X of Y” numbers to every page of your PDF — bottom left, centre or right. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script></head>
+<link rel="canonical" href="https://arslan9zaki.github.io/aibiztools/pdf-page-numbers.html"><meta property="og:type" content="website"><meta property="og:title" content="Add Page Numbers to PDF Free | AI Biz Tools"><meta property="og:description" content="Add “Page X of Y” numbers to every page of your PDF — bottom left, centre or right. Free, no signup, 100% in your browser."><meta property="og:url" content="https://arslan9zaki.github.io/aibiztools/pdf-page-numbers.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Add Page Numbers to PDF Free | AI Biz Tools"><meta name="twitter:description" content="Add “Page X of Y” numbers to every page of your PDF — bottom left, centre or right. Free, no signup, 100% in your browser."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Add Page Numbers", "url": "https://arslan9zaki.github.io/aibiztools/pdf-editor.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Add “Page X of Y” numbers to every page of your PDF — bottom left, centre or right. Free, no signup, 100% in your browser."}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script><style>
+/* Per-tool control set: page-numbers */
+#extractBtn, #splitBtn, #pngBtn, #selectAllBtn, #selectNoneBtn, #pageNumToggle, #watermarkInput, .row-compress { display:none !important; }
+.page-card .p-btns:empty { display:none; }
+</style>
+</head>
 <body>
 
 <header class="main-header">
@@ -438,24 +443,31 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     </div>
 
     <div class="actions" id="actionsPanel">
-        <div class="act-row">
+        <div class="act-row row-download">
             <span class="lbl">Download</span>
             <button class="btn btn-primary btn-sm" id="downloadBtn">⬇ Download Numbered PDF</button>
             <button class="btn btn-ghost btn-sm" id="extractBtn">✂ Extract selected → PDF</button>
             <button class="btn btn-ghost btn-sm" id="splitBtn">📄 One PDF per page</button>
             <button class="btn btn-ghost btn-sm" id="pngBtn">🖼 Pages → PNG images</button>
         </div>
-        <div class="act-row">
-            <span class="lbl">Enhance</span>
+        <div class="act-row row-enhance">
+            <span class="lbl">Numbers</span>
             <button class="btn btn-ghost btn-sm" id="pageNumToggle">🔢 Page numbers: On</button>
             <select class="act-select" id="pageNumPos">
                 <option value="br">Bottom right</option>
                 <option value="bc">Bottom centre</option>
                 <option value="bl">Bottom left</option>
             </select>
+            <label style="color:#94a3b8;font-size:13px;">Start at <input class="act-input" id="pageNumStart" type="number" min="1" value="1" style="min-width:70px;width:70px;"></label>
+            <select class="act-select" id="pageNumFormat" aria-label="Page number format">
+                <option value="page-of">Page X of Y</option>
+                <option value="num">X</option>
+                <option value="slash">X / Y</option>
+                <option value="dash">- X -</option>
+            </select>
             <input class="act-input" id="watermarkInput" type="text" placeholder="Watermark text (optional)" maxlength="40">
         </div>
-        <div class="act-row">
+        <div class="act-row row-compress">
             <span class="lbl">Compress</span>
             <button class="btn btn-ghost btn-sm" id="compressToggle">🗜 Compress: Off</button>
             <select class="act-select" id="compressLevel">
@@ -571,6 +583,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
         var ok = await ensureLibs();
         if (!ok) { setStatus('The PDF engine could not be loaded. Please check your connection and refresh the page.', true); return; }
         setStatus('Loading files…');
+        var loadErrors = [];
         for (var f = 0; f < files.length; f++) {
             var file = files[f];
             try {
@@ -579,13 +592,13 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 } else if (/^image\//.test(file.type)) {
                     await addImage(file);
                 } else {
-                    setStatus('"' + file.name + '" is not a PDF or image file.', true);
+                    loadErrors.push('"' + file.name + '" is not a PDF or image file.');
                 }
             } catch (err) {
-                setStatus('Could not read "' + file.name + '" — it may be corrupted or password-protected.', true);
+                loadErrors.push('Could not read "' + file.name + '" — it may be corrupted or password-protected.');
             }
         }
-        setStatus(pages.length ? '' : statusEl.textContent);
+        setStatus(loadErrors.join(' '), loadErrors.length > 0);
         render();
     }
 
@@ -683,7 +696,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             var src = sources[p.srcId];
             var card = document.createElement('div');
             card.className = 'page-card' + (p.selected ? ' selected' : '');
-            card.draggable = true;
+            card.draggable = false;
             card.dataset.idx = idx;
 
             var num = document.createElement('span'); num.className = 'p-num'; num.textContent = idx + 1;
@@ -710,7 +723,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             card.appendChild(label);
 
             var btns = document.createElement('div'); btns.className = 'p-btns';
-            [['rot', '⟳', 'Rotate 90°'], ['dup', '⧉', 'Duplicate'], ['up', '↑', 'Move up'], ['down', '↓', 'Move down'], ['del', '✕', 'Remove']]
+            []
                 .forEach(function (def) {
                     var b = document.createElement('button');
                     b.textContent = def[1]; b.title = def[2];
@@ -729,7 +742,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
                 });
             card.appendChild(btns);
 
-            card.addEventListener('click', function () { p.selected = !p.selected; render(); });
+            /* selection not used by this tool */
 
             card.addEventListener('dragstart', function (e) {
                 card.classList.add('dragging');
@@ -850,7 +863,10 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
             var bp = built[j];
             var w = bp.getWidth(), h = bp.getHeight();
             if (opts.pageNumbers && font) {
-                var txt = 'Page ' + (j + 1) + ' of ' + total;
+                var _start = parseInt((document.getElementById('pageNumStart') || {}).value, 10); if (isNaN(_start) || _start < 1) _start = 1;
+                var _fmt = (document.getElementById('pageNumFormat') || {}).value || 'page-of';
+                var _num = _start + j, _last = _start + total - 1;
+                var txt = _fmt === 'num' ? String(_num) : _fmt === 'slash' ? _num + ' / ' + _last : _fmt === 'dash' ? '- ' + _num + ' -' : 'Page ' + _num + ' of ' + _last;
                 var tw = font.widthOfTextAtSize(txt, 9);
                 var pos = document.getElementById('pageNumPos').value;
                 var x = pos === 'bl' ? 36 : (pos === 'bc' ? (w - tw) / 2 : w - tw - 36);
@@ -905,7 +921,7 @@ html.js-anim .tool-card.revealed { opacity:1; transform: translateY(0); transiti
     }
 
     document.getElementById('downloadBtn').addEventListener('click', function () {
-        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your PDF has been downloaded.');
+        runBuild(pages.slice(), TOOL_SUFFIX, opts.compress, 'Done! Your numbered PDF has been downloaded.');
     });
     document.getElementById('extractBtn').addEventListener('click', function () {
         var sel = pages.filter(function (p) { return p.selected; });
