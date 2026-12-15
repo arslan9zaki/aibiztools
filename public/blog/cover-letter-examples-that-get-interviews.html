@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cover Letter Examples That Actually Get Interviews | AI Biz Tools</title>
+<meta name="description" content="Recruiters spend seconds on a cover letter. See real opening lines, body paragraphs and closings that work — and the mistakes that get letters ignored.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+html { scroll-behavior:smooth; }
+body { background:#0f172a; color:white; min-height:100vh; display:flex; flex-direction:column; }
+
+/* Header */
+.main-header { display:flex; justify-content:space-between; align-items:center; padding:18px 8%; background:rgba(15,23,42,0.95); backdrop-filter:blur(12px); position:sticky; top:0; z-index:1000; border-bottom:1px solid rgba(59,130,246,0.15); }
+.logo { font-size:24px; font-weight:800; color:#3b82f6; text-decoration:none; letter-spacing:-0.5px; }
+.logo span { color:white; }
+.navbar { display:flex; gap:26px; align-items:center; }
+.navbar a { color:#cbd5e1; text-decoration:none; font-size:15px; font-weight:500; transition:0.3s; }
+.navbar a:hover { color:#3b82f6; }
+.nav-btn { background:#3b82f6; color:white !important; padding:10px 20px; border-radius:8px; font-weight:600 !important; font-size:14px !important; }
+.nav-btn:hover { background:#2563eb !important; }
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; background:none; border:none; }
+.hamburger span { display:block; width:25px; height:2px; background:white; border-radius:2px; transition:0.3s; }
+.hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2){ opacity:0; }
+.hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+.mobile-menu { display:none; flex-direction:column; background:#1e293b; border-top:1px solid rgba(59,130,246,0.2); }
+.mobile-menu.open { display:flex; }
+.mobile-menu a { color:#cbd5e1; text-decoration:none; padding:14px 8%; font-size:15px; border-bottom:1px solid rgba(255,255,255,0.05); transition:0.2s; }
+.mobile-menu a:hover { background:rgba(59,130,246,0.1); color:#3b82f6; }
+
+/* Back bar */
+.back-bar { padding:20px 8%; }
+.back-link { display:inline-flex; align-items:center; gap:8px; color:#64748b; text-decoration:none; font-size:14px; font-weight:500; transition:0.2s; }
+.back-link:hover { color:#3b82f6; }
+
+/* Article wrapper */
+.article-wrap { flex:1; max-width:820px; margin:0 auto; padding:0 5% 80px; width:100%; }
+
+/* Hero */
+.post-hero { text-align:center; padding:40px 0 48px; }
+.post-emoji { font-size:64px; margin-bottom:20px; display:block; }
+.post-tag { display:inline-flex; align-items:center; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.25); color:#93c5fd; font-size:12px; font-weight:600; padding:6px 14px; border-radius:50px; margin-bottom:20px; }
+.post-title { font-size:clamp(26px,4vw,42px); font-weight:800; line-height:1.2; letter-spacing:-0.5px; margin-bottom:20px; color:#f1f5f9; }
+.post-meta { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; font-size:13px; color:#475569; }
+.post-meta span { display:flex; align-items:center; gap:5px; }
+
+/* Divider */
+.divider { height:1px; background:rgba(255,255,255,0.07); margin:0 0 48px; }
+
+/* Article content */
+.article-content { color:#cbd5e1; font-size:16px; line-height:1.85; }
+
+.article-intro {
+    font-size:18px;
+    line-height:1.8;
+    color:#94a3b8;
+    background:rgba(59,130,246,0.06);
+    border-left:3px solid #3b82f6;
+    padding:20px 24px;
+    border-radius:0 12px 12px 0;
+    margin-bottom:36px;
+}
+
+.article-heading {
+    font-size:22px;
+    font-weight:700;
+    color:#f1f5f9;
+    margin:40px 0 16px;
+    padding-bottom:10px;
+    border-bottom:1px solid rgba(255,255,255,0.07);
+}
+
+.article-paragraph {
+    margin-bottom:24px;
+    color:#94a3b8;
+    line-height:1.85;
+}
+
+.article-conclusion {
+    background:rgba(59,130,246,0.06);
+    border:1px solid rgba(59,130,246,0.15);
+    border-radius:14px;
+    padding:28px;
+    margin-top:40px;
+    color:#93c5fd;
+    font-size:16px;
+    line-height:1.8;
+}
+
+/* CTA box */
+.cta-box {
+    background:#1e293b;
+    border:1px solid rgba(59,130,246,0.2);
+    border-radius:16px;
+    padding:32px;
+    text-align:center;
+    margin-top:52px;
+}
+.cta-box h3 { font-size:20px; font-weight:700; margin-bottom:10px; color:#f1f5f9; }
+.cta-box p { color:#64748b; font-size:15px; margin-bottom:22px; line-height:1.7; }
+.cta-btn { display:inline-flex; align-items:center; gap:8px; padding:13px 28px; background:#3b82f6; color:white; text-decoration:none; border-radius:10px; font-size:15px; font-weight:600; transition:0.3s; }
+.cta-btn:hover { background:#2563eb; }
+
+/* Related posts */
+.related-section { margin-top:60px; padding-top:40px; border-top:1px solid rgba(255,255,255,0.07); }
+.related-section h3 { font-size:20px; font-weight:700; margin-bottom:24px; color:#f1f5f9; }
+.related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+.related-card { background:#1e293b; border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px; cursor:pointer; transition:0.2s; }
+.related-card:hover { border-color:rgba(59,130,246,0.3); transform:translateY(-3px); }
+.related-card .r-emoji { font-size:28px; margin-bottom:10px; display:block; }
+.related-card .r-tag { font-size:11px; font-weight:600; color:#60a5fa; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:8px; }
+.related-card h4 { font-size:14px; font-weight:600; color:#e2e8f0; line-height:1.4; }
+
+/* Not found */
+.not-found { text-align:center; padding:80px 20px; }
+.not-found h2 { font-size:24px; color:#f87171; margin-bottom:12px; }
+.not-found p { color:#64748b; margin-bottom:24px; }
+.not-found a { color:#3b82f6; text-decoration:none; }
+
+/* Footer */
+footer { padding:24px; text-align:center; border-top:1px solid rgba(255,255,255,0.07); color:#475569; font-size:14px; display:flex; justify-content:center; align-items:center; gap:28px; flex-wrap:wrap; }
+.footer-links { display:flex; gap:20px; }
+.footer-links a { color:#475569; text-decoration:none; transition:0.2s; }
+.footer-links a:hover { color:#3b82f6; }
+
+@media(max-width:768px){
+    .navbar { display:none; }
+    .hamburger { display:flex; }
+    .post-title { font-size:26px; }
+    .article-intro { font-size:16px; }
+    .article-heading { font-size:19px; }
+}
+</style>
+<meta property="og:type" content="article"><meta property="og:title" content="Cover Letter Examples That Actually Get Interviews | AI Biz Tools"><meta property="og:description" content="Read AI Biz Tools blog posts — guides on AI tools, resumes, cover letters, interviews and earning online."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Cover Letter Examples That Actually Get Interviews | AI Biz Tools"><meta name="twitter:description" content="Read AI Biz Tools blog posts — guides on AI tools, resumes, cover letters, interviews and earning online."><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script><link rel="canonical" href="https://getaibiztools.com/cover-letter-examples-that-get-interviews.html"><meta property="og:url" content="https://getaibiztools.com/cover-letter-examples-that-get-interviews.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Cover Letter Examples That Actually Get Interviews", "description": "Recruiters spend seconds on a cover letter. See real opening lines, body paragraphs and closings that work \u2014 and the mistakes that get letters ignored.", "datePublished": "December 4, 2026", "author": {"@type": "Organization", "name": "AI Biz Tools"}, "publisher": {"@type": "Organization", "name": "AI Biz Tools"}, "mainEntityOfPage": "https://getaibiztools.com/cover-letter-examples-that-get-interviews.html"}</script></head>
+<body>
+
+<header class="main-header">
+    <a href="index.html" class="logo">AI <span>Biz</span> Tools</a>
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="blog.html">Blog</a>
+        <a href="contact.html">Contact</a>
+        <a href="index.html#tools" class="nav-btn">🚀 Try Free Tools</a>
+    </nav>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+</header>
+<nav class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="blog.html">Blog</a>
+    <a href="contact.html">Contact</a>
+    <a href="index.html#tools" class="nav-btn">🚀 Try Free Tools</a>
+</nav>
+
+<div class="back-bar">
+    <a href="blog.html" class="back-link">← Back to Blog</a>
+</div>
+
+<div class="article-wrap" id="articleWrap">
+    <div class="post-hero"><span class="post-emoji">✉️</span><div class="post-tag">Career</div><h1 class="post-title">Cover Letter Examples That Actually Get Interviews</h1><div class="post-meta"><span>📅 December 4, 2026</span><span>⏱ 6 min read</span></div></div><div class="post-content"><div class="article-intro">Many job seekers treat the cover letter as a formality — or skip it entirely. That is a mistake. When two candidates have similar resumes, the cover letter is often the tiebreaker, because it is the only place your personality and motivation show. In this guide you will find real examples of openings, body paragraphs and closing lines that earn interviews, plus the errors that send letters straight to the reject pile.</div><h2 class="article-heading">The Opening Line: Hook Them in One Sentence</h2><p class="article-paragraph">Weak opening: 'I am writing to apply for the position of Marketing Assistant as advertised on your website.' Every letter starts like this, and it tells the recruiter nothing. Strong opening: 'When your team grew Instagram engagement by 40% last quarter, I recognised the exact strategy I used to double my previous employer's following in six months — and I would love to bring that playbook to your brand.' It names the company, shows you did your homework, and leads with a result.</p><p class="article-paragraph">You do not need a dramatic story. You need one specific, relevant achievement or connection in the first two lines, so the reader wants the third.</p><h2 class="article-heading">The Body: Prove It With One Short Story</h2><p class="article-paragraph">The middle of your letter should do one job: connect your strongest evidence to their biggest need. Use the formula Problem → Action → Result. Example: 'Your posting emphasises reducing customer response times. In my current role, I introduced a template library and a triage rota for our support inbox (action) that cut our average first-response time from 9 hours to under 2 (result), while handling a 30% increase in ticket volume.' Two or three sentences like this beat a full page of adjectives such as 'hardworking' and 'passionate', because they give the recruiter proof instead of claims.</p><h2 class="article-heading">The Closing: Confident, Specific, Brief</h2><p class="article-paragraph">Weak closing: 'I hope to hear from you soon. Thank you for your consideration.' Strong closing: 'I would welcome the chance to show you the reporting dashboard I built and discuss how it could speed up your monthly client reports. I am available for an interview at your convenience this week or next.' It adds one more concrete offer and makes saying yes easy. Then sign off professionally — 'Kind regards' or 'Best regards', your full name, phone number and email.</p><h2 class="article-heading">Three Mistakes That Get Cover Letters Ignored</h2><p class="article-paragraph">Mistake 1: Repeating your resume. The letter should add the story behind one or two resume highlights, not list them again. Mistake 2: One generic letter for every job. Recruiters can tell instantly; even fifteen minutes of tailoring per application noticeably lifts response rates. Mistake 3: Length. A cover letter is three to four short paragraphs — never more than one page. If everything matters, nothing stands out.</p><h2 class="article-heading">Write Yours in Minutes With AI — Then Personalise It</h2><p class="article-paragraph">The hardest part is the blank page. Give an AI tool the job title, the company and two or three of your achievements, and it will draft a structured letter you can sharpen with the examples above. The free <a href="cover-letter.html">AI Cover Letter Generator on AI Biz Tools</a> does exactly this: enter the role and your experience, and you get a professional, tailored letter in seconds — ready for your personal touch.</p><div class="article-conclusion"><strong>✅ Conclusion:</strong> A great cover letter is short, specific and evidenced: a hooked opening, one proof story in the middle, and a confident close. Use the examples in this guide — or generate a tailored draft with the <a href="cover-letter.html">free AI Cover Letter Generator</a> — and your next application will read like a person, not a template.</div></div><div class="related-section"><h3>Related Articles</h3><div class="related-grid"><a class="related-card" href="how-to-merge-pdf-files-online-free.html" style="text-decoration:none"><span class="r-emoji">📄</span><div class="r-tag">PDF Tools</div><h4>How to Merge PDF Files Online for Free (No Sign-Up Needed)</h4></a><a class="related-card" href="ats-friendly-resume-guide-2026.html" style="text-decoration:none"><span class="r-emoji">📝</span><div class="r-tag">Career</div><h4>ATS-Friendly Resume: The Complete 2026 Guide</h4></a><a class="related-card" href="best-ai-tools-beginners-2026.html" style="text-decoration:none"><span class="r-emoji">🤖</span><div class="r-tag">AI Tools</div><h4>Best Free AI Tools for Beginners in 2026</h4></a></div></div>
+</div>
+
+<footer>
+    <span>© 2026 AI Biz Tools — All Rights Reserved</span>
+    <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+    </div>
+</footer>
+
+<script>
+function toggleMenu(){
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.getElementById('hamburger').classList.toggle('open');
+}
+
+</script>
+<script src="chat-widget.js" defer></script>
+</body>
+</html>
