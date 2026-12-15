@@ -28,6 +28,8 @@
 const ALLOWED_ORIGINS = [
   "https://aibiztools.arslan9zaki.workers.dev",
   "https://arslan9zaki.github.io",
+  "https://getaibiztools.com",
+  "https://www.getaibiztools.com",
   "http://localhost:3000",
   "http://localhost:4000",
   "http://localhost:5500",

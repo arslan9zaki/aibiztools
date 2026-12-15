@@ -8,7 +8,7 @@
   "title": "Biz Assistant",
   "buttonLabel": "\ud83d\udcac Biz Assistant",
   "endpoint": "https://aibiztools.arslan9zaki.workers.dev/chat",
-  "siteOrigin": "https://arslan9zaki.github.io",
+  "siteOrigin": "https://getaibiztools.com",
   "storageKey": "aibiztools-chat-v1",
   "greeting": "Hi, I'm **Biz Assistant**. Ask me about marketing, emails, pricing or planning \u2014 or tell me what you need and I'll point you to the right free tool.",
   "placeholder": "Ask about your business\u2026",
