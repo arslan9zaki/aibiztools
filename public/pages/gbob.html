@@ -3,265 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>GBOB — Guest Blogging Outreach by AI Biz Tools</title>
-
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-
-body{
-margin:0;
-font-family:Arial, sans-serif;
-background:#0f1117;
-color:white;
-}
-
-header{
-background:black;
-padding:20px;
-text-align:center;
-border-bottom:1px solid #222;
-}
-
-header h1{
-margin:0;
-color:#60a5fa;
-font-size:40px;
-}
-
-nav{
-margin-top:12px;
-}
-
-nav a{
-color:white;
-text-decoration:none;
-margin:0 15px;
-font-size:16px;
-transition:0.3s;
-}
-
-nav a:hover{
-color:#60a5fa;
-}
-
-.hero{
-padding:80px 20px;
-text-align:center;
-background:linear-gradient(to right,#111,#1c1f2b);
-}
-
-.hero h2{
-font-size:48px;
-color:#60a5fa;
-margin-bottom:20px;
-}
-
-.hero p{
-max-width:800px;
-margin:auto;
-font-size:20px;
-line-height:1.8;
-color:#ddd;
-}
-
-.section{
-max-width:1100px;
-margin:auto;
-padding:60px 20px;
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-gap:30px;
-}
-
-.card{
-background:#1a1d26;
-padding:30px;
-border-radius:12px;
-transition:0.3s;
-box-shadow:0 0 20px rgba(0,0,0,0.3);
-}
-
-.card:hover{
-transform:translateY(-5px);
-}
-
-.card h3{
-color:#60a5fa;
-margin-bottom:15px;
-}
-
-.card p{
-line-height:1.8;
-color:#ccc;
-}
-
-footer{
-background:black;
-padding:25px;
-text-align:center;
-margin-top:40px;
-border-top:1px solid #222;
-}
-
-/* ===== Site header (complete) ===== */
-/* ================= NAVBAR ================= */
-
-.main-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:18px 8%;
-    background:rgba(15,23,42,0.95);
-    backdrop-filter:blur(12px);
-    position:sticky;
-    top:0;
-    z-index:1000;
-    border-bottom:1px solid rgba(59,130,246,0.15);
-}
-
-.logo{
-    font-size:26px;
-    font-weight:800;
-    color:#3b82f6;
-    letter-spacing:-0.5px;
-    text-decoration:none;
-}
-
-.logo span{
-    color:white;
-}
-
-.navbar{
-    display:flex;
-    gap:30px;
-    align-items:center;
-}
-
-.navbar a{
-    color:#cbd5e1;
-    text-decoration:none;
-    transition:0.3s;
-    font-size:15px;
-    font-weight:500;
-}
-
-.navbar a:hover{
-    color:#3b82f6;
-}
-
-.nav-btn{
-    background:#3b82f6;
-    color:white !important;
-    padding:11px 22px;
-    border-radius:8px;
-    font-weight:600 !important;
-    font-size:14px !important;
-    white-space:nowrap;
-}
-
-.nav-btn:hover{
-    background:#2563eb !important;
-    transform:translateY(-1px);
-}
-
-/* ===== HAMBURGER ===== */
-
-.hamburger{
-    display:none;
-    flex-direction:column;
-    gap:5px;
-    cursor:pointer;
-    padding:4px;
-    background:none;
-    border:none;
-}
-
-.hamburger span{
-    display:block;
-    width:25px;
-    height:2px;
-    background:white;
-    border-radius:2px;
-    transition:0.3s;
-}
-
-.hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
-.hamburger.open span:nth-child(2){ opacity:0; }
-.hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
-
-.mobile-menu{
-    display:none;
-    flex-direction:column;
-    gap:0;
-    background:#1e293b;
-    border-top:1px solid rgba(59,130,246,0.2);
-    padding:10px 0;
-}
-
-.mobile-menu.open{
-    display:flex;
-}
-
-.mobile-menu a{
-    color:#cbd5e1;
-    text-decoration:none;
-    padding:14px 8%;
-    font-size:15px;
-    font-weight:500;
-    border-bottom:1px solid rgba(255,255,255,0.05);
-    transition:0.2s;
-}
-
-.mobile-menu a:hover{
-    background:rgba(59,130,246,0.1);
-    color:#3b82f6;
-}
-
-.mobile-menu .nav-btn{
-    margin:12px 8%;
-    text-align:center;
-    border-radius:8px;
-    padding:13px;
-    border-bottom:none;
-}
-@media(max-width:768px){
-
-    .navbar{ display:none; }
-    .hamburger{ display:flex; }
-
-    .hero-content h1{ font-size:36px; }
-    .hero-content p{ font-size:16px; }
-    .hero-stats{ gap:28px; }
-    .stat-item .num{ font-size:22px; }
-
-    .section-header h2{ font-size:28px; }
-    .newsletter-box{ padding:40px 24px; }
-    .newsletter-box h2{ font-size:26px; }
-
-    .footer-top{ grid-template-columns:1fr; gap:32px; }
-    .footer-bottom{ flex-direction:column; text-align:center; }
-
-    .ai-tools-section{ padding:70px 5%; }
-    .features-section{ padding:70px 5%; }
-}
-
-.page-title-bar{padding:30px 8% 4px;text-align:center}
-.page-title-bar h1{font-size:clamp(24px,4vw,36px);font-weight:800;margin:0}
-.page-title-bar h1 span{color:#3b82f6}
-.pdf-subbar{padding:10px 8%;background:#1e293b;border-bottom:1px solid rgba(59,130,246,.15)}
-.pdf-subbar a{color:#93c5fd;text-decoration:none;font-size:14px;font-weight:600}
-
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+html{scroll-behavior:smooth}body{background:#0f172a;color:#fff;overflow-x:hidden}
+.main-header{display:flex;justify-content:space-between;align-items:center;padding:18px 8%;background:rgba(15,23,42,.95);backdrop-filter:blur(12px);position:sticky;top:0;z-index:1000;border-bottom:1px solid rgba(59,130,246,.15)}
+.logo{font-size:26px;font-weight:800;color:#3b82f6;letter-spacing:-.5px;text-decoration:none}.logo span{color:#fff}
+.navbar{display:flex;gap:30px;align-items:center}.navbar a{color:#cbd5e1;text-decoration:none;transition:.3s;font-size:15px;font-weight:500}.navbar a:hover{color:#3b82f6}
+.nav-btn{background:#3b82f6;color:#fff!important;padding:11px 22px;border-radius:8px;font-weight:600!important;font-size:14px!important;white-space:nowrap}.nav-btn:hover{background:#2563eb!important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}.hamburger span{display:block;width:25px;height:2px;background:#fff;border-radius:2px;transition:.3s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}.hamburger.open span:nth-child(2){opacity:0}.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{display:none;flex-direction:column;background:#1e293b;border-top:1px solid rgba(59,130,246,.2);padding:10px 0}.mobile-menu.open{display:flex}
+.mobile-menu a{color:#cbd5e1;text-decoration:none;padding:14px 8%;font-size:15px;font-weight:500;border-bottom:1px solid rgba(255,255,255,.05)}
+.mobile-menu .nav-btn{margin:12px 8%;text-align:center;border-bottom:none}
+.gbob-wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.gbob-hero{text-align:center;padding:84px 24px 64px;background:radial-gradient(700px 320px at 50% -60px,rgba(59,130,246,.22),transparent 70%)}
+.gbob-eyebrow{display:inline-block;padding:7px 16px;border:1px solid rgba(96,165,250,.35);border-radius:999px;color:#93c5fd;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;background:rgba(59,130,246,.08);margin-bottom:22px}
+.gbob-hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.15;letter-spacing:-.5px;max-width:820px;margin:0 auto 20px}.gbob-hero h1 span{color:#3b82f6}
+.gbob-hero p{color:#cbd5e1;font-size:18px;line-height:1.8;max-width:760px;margin:0 auto 32px}
+.gbob-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.gbob-btn{display:inline-block;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:10px;box-shadow:0 10px 24px rgba(37,99,235,.35)}
+.gbob-btn.secondary{background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.35);box-shadow:none;color:#e2e8f0}
+.gbob-section{padding:56px 0}
+.gbob-section h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;text-align:center;margin-bottom:12px}
+.gbob-lead{color:#94a3b8;text-align:center;max-width:720px;margin:0 auto 36px;line-height:1.8}
+.gbob-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.gbob-card{background:rgba(30,41,59,.72);border:1px solid rgba(148,163,184,.18);border-radius:20px;padding:30px;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.gbob-card h3{font-size:19px;margin-bottom:10px;color:#fff}.gbob-card p{color:#cbd5e1;line-height:1.8;font-size:15px}
+.gbob-icon{font-size:26px;margin-bottom:14px}
+.gbob-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.gbob-step{background:rgba(30,41,59,.72);border:1px solid rgba(148,163,184,.18);border-radius:20px;padding:26px}
+.gbob-num{width:38px;height:38px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:16px}
+.gbob-step h3{font-size:16px;margin-bottom:8px}.gbob-step p{color:#cbd5e1;font-size:14px;line-height:1.75}
+.gbob-split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.gbob-list{list-style:none}.gbob-list li{color:#cbd5e1;line-height:1.7;padding:8px 0 8px 30px;position:relative;font-size:15px}
+.gbob-list li:before{content:"✓";position:absolute;left:0;color:#3b82f6;font-weight:800}
+.gbob-list.no li:before{content:"✕";color:#f87171}
+.gbob-faq{background:rgba(30,41,59,.72);border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:20px 24px;margin-bottom:14px;max-width:840px;margin-left:auto;margin-right:auto}
+.gbob-faq summary{font-weight:600;cursor:pointer}.gbob-faq p{color:#cbd5e1;line-height:1.8;margin-top:12px;font-size:15px}
+.gbob-cta{text-align:center;background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(139,92,246,.12));border:1px solid rgba(96,165,250,.3);border-radius:24px;padding:52px 28px;margin:24px 0 76px}
+.gbob-cta h2{margin-bottom:14px}.gbob-cta p{color:#cbd5e1;line-height:1.8;max-width:640px;margin:0 auto 28px}
+.gbob-sign{color:#94a3b8;font-size:14px;margin-top:22px;line-height:1.7}
+footer{background:#020617;padding:50px 8% 28px;color:#475569}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:28px}
+.footer-brand .logo{font-size:22px;display:block;margin-bottom:14px}.footer-brand p{font-size:14px;line-height:1.8;max-width:280px}
+.footer-col h4{color:#fff;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px}
+.footer-col a{display:block;color:#475569;text-decoration:none;font-size:14px;margin-bottom:12px}.footer-col a:hover{color:#3b82f6}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;font-size:13px;flex-wrap:wrap;gap:12px}
+.footer-bottom a{color:#475569;text-decoration:none}.footer-bottom a:hover{color:#3b82f6}
+@media(max-width:900px){.gbob-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.navbar{display:none}.hamburger{display:flex}.gbob-grid,.gbob-split,.gbob-steps{grid-template-columns:1fr}.gbob-hero{padding:56px 20px 44px}.gbob-section{padding:40px 0}.footer-top{grid-template-columns:1fr;gap:32px}.footer-bottom{flex-direction:column;text-align:center}}
 </style>
-<meta name="description" content="GBOB helps brands earn relevant guest-post placements through personalised outreach and quality content, with transparent reporting on every live link."><link rel="canonical" href="https://getaibiztools.com/gbob.html"><meta property="og:type" content="website"><meta property="og:title" content="GBOB — Guest Blogging Outreach by AI Biz Tools"><meta property="og:description" content="GBOB helps brands earn relevant guest-post placements through personalised outreach and quality content, with transparent reporting on every live link."><meta property="og:url" content="https://getaibiztools.com/gbob.html"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GBOB — Guest Blogging Outreach by AI Biz Tools"><meta name="twitter:description" content="GBOB helps brands earn relevant guest-post placements through personalised outreach and quality content, with transparent reporting on every live link."><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script><meta property="og:image" content="https://getaibiztools.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI Biz Tools — Free AI Resume Generator, Cover Letter AI and 14 PDF Tools"><meta name="twitter:image" content="https://getaibiztools.com/og-image.png"></head>
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "GBOB \u2014 Guest Blogging Outreach", "serviceType": "Guest blogging outreach", "provider": {"@type": "Organization", "name": "AI Biz Tools", "url": "https://getaibiztools.com/"}, "url": "https://getaibiztools.com/gbob.html", "description": "Personalised guest blogging outreach to relevant publications, with editorial-quality content and transparent reporting of every live placement.", "email": "az@getaibiztools.com"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is GBOB?", "acceptedAnswer": {"@type": "Answer", "text": "GBOB is the guest blogging outreach service by AI Biz Tools. We research relevant publications, pitch genuinely useful articles to real editors one by one, and report every live placement with its URL."}}, {"@type": "Question", "name": "Do you guarantee rankings, DR or a number of links?", "acceptedAnswer": {"@type": "Answer", "text": "No. Any service that guarantees rankings or exact metrics is a warning sign. Editors make their own decisions, so we promise careful research, personalised outreach, quality content and transparent reporting \u2014 not outcomes nobody controls."}}, {"@type": "Question", "name": "Do you use PBNs, link farms or bought lists?", "acceptedAnswer": {"@type": "Answer", "text": "Never. No private blog networks, no link farms, no bought email lists and no mass blasts. Placements are earned on real sites with real readers, or we do not place them."}}, {"@type": "Question", "name": "Who writes the articles?", "acceptedAnswer": {"@type": "Answer", "text": "Content is written for the host publication's readers first and revised to the editor's guidelines. You can review topics and target pages before outreach begins."}}, {"@type": "Question", "name": "How do I start?", "acceptedAnswer": {"@type": "Answer", "text": "Email az@getaibiztools.com with your website, niche and goals. Maria will reply with honest next steps and what is realistic for your market."}}]}]}</script>
+<meta name="description" content="GBOB helps brands earn relevant guest-post placements through personalised outreach and quality content, with transparent reporting on every live link."><link rel="canonical" href="https://getaibiztools.com/gbob.html"><meta property="og:type" content="website"><meta property="og:title" content="GBOB — Guest Blogging Outreach by AI Biz Tools"><meta property="og:description" content="GBOB helps brands earn relevant guest-post placements through personalised outreach and quality content, with transparent reporting on every live link."><meta property="og:url" content="https://getaibiztools.com/gbob.html"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GBOB — Guest Blogging Outreach by AI Biz Tools"><meta name="twitter:description" content="GBOB helps brands earn relevant guest-post placements through personalised outreach and quality content, with transparent reporting on every live link."><script async src="https://www.googletagmanager.com/gtag/js?id=G-YY81VBEKBJ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YY81VBEKBJ');</script><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script><meta property="og:image" content="https://getaibiztools.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI Biz Tools — Free AI Resume Generator, Cover Letter AI and 14 PDF Tools"><meta name="twitter:image" content="https://getaibiztools.com/og-image.png"><style>
+/* GBOB Services header button (2026-12-21) */
+.navbar .gbob-nav-btn{color:#93c5fd!important;border:1px solid rgba(59,130,246,.55);padding:9px 16px;border-radius:8px;font-weight:600!important;font-size:14px!important;white-space:nowrap;background:rgba(59,130,246,.08)}
+.navbar .gbob-nav-btn:hover{background:rgba(59,130,246,.18);color:#fff!important}
+.mobile-menu .gbob-nav-btn{color:#93c5fd;font-weight:600}
+@media(max-width:1180px){.main-header{padding:18px 4%}.navbar{gap:18px}}
+@media(max-width:920px){.navbar{gap:13px}.navbar a{font-size:14px}.nav-btn{padding:10px 14px}.navbar .gbob-nav-btn{padding:8px 11px}}
+@media(max-width:860px){.navbar{display:none}.hamburger{display:flex}}
+</style></head>
 <body>
-
 <header class="main-header">
 
     <a href="index.html" class="logo">AI <span>Biz</span> Tools</a>
 
     <nav class="navbar">
         <a href="index.html">Home</a>
+        <a href="gbob.html" class="gbob-nav-btn">GBOB Services</a>
         <a href="about.html">About</a>
         <a href="blog.html">Blog</a>
         <a href="contact.html">Contact</a>
@@ -279,42 +90,63 @@ border-top:1px solid #222;
 <!-- MOBILE MENU -->
 <nav class="mobile-menu" id="mobileMenu">
     <a href="index.html">Home</a>
+        <a href="gbob.html" class="gbob-nav-btn">GBOB Services</a>
     <a href="about.html">About</a>
     <a href="blog.html">Blog</a>
     <a href="contact.html">Contact</a>
     <a href="index.html#tools" class="nav-btn">🚀 Try Free Tools</a>
 </nav>
 
-<section class="hero">
-<h1>Guest blogging outreach, done properly</h1>
+
+<main>
+<section class="gbob-hero">
+<div class="gbob-eyebrow">GBOB · Guest Blogging Outreach</div>
+<h1>Guest blogging outreach, <span>done properly</span></h1>
 <p>GBOB by AI Biz Tools helps brands get featured on relevant publications with genuinely useful content — personalised outreach, editorial-quality articles, and a clear report for every placement.</p>
+<div class="gbob-actions"><a class="gbob-btn" href="mailto:az@getaibiztools.com?subject=GBOB%20guest%20blogging%20outreach">Email us</a><a class="gbob-btn secondary" href="#how-it-works">How it works</a></div>
 </section>
-<section class="section">
-<div class="card"><h3>Relevant site research</h3><p>Publications matched to your niche and audience, checked before any outreach.</p></div>
-<div class="card"><h3>Personalised outreach</h3><p>One-by-one emails to real editors, never mass blasts or bought lists.</p></div>
-<div class="card"><h3>Quality guest content</h3><p>Articles written to be useful to the host site's readers first.</p></div>
-<div class="card"><h3>Transparent reporting</h3><p>Every live placement reported with its URL, so you can verify exactly what you got.</p></div>
+<div class="gbob-wrap">
+<section class="gbob-section"><h2>What we do</h2><p class="gbob-lead">A small, careful outreach service — not a link factory. Every pitch is researched, personalised and sent one by one.</p>
+<div class="gbob-grid">
+<div class="gbob-card"><div class="gbob-icon">🔎</div><h3>Relevant site research</h3><p>Publications matched to your niche and audience, checked for real readers and editorial standards before any outreach.</p></div>
+<div class="gbob-card"><div class="gbob-icon">✉️</div><h3>Personalised outreach</h3><p>One-by-one emails to real editors, written for that publication. Never mass blasts, never bought lists.</p></div>
+<div class="gbob-card"><div class="gbob-icon">📝</div><h3>Quality guest content</h3><p>Articles written to be useful to the host site's readers first, and revised to the editor's guidelines.</p></div>
+<div class="gbob-card"><div class="gbob-icon">📊</div><h3>Transparent reporting</h3><p>Every live placement reported with its published URL, so you can verify exactly what you got.</p></div>
+</div></section>
+<section class="gbob-section" id="how-it-works"><h2>How it works</h2><p class="gbob-lead">Four clear steps, with you approving the direction before we contact anyone.</p>
+<div class="gbob-steps">
+<div class="gbob-step"><div class="gbob-num">1</div><h3>Your goals</h3><p>Tell us your niche, target pages, and the topics you can genuinely speak to.</p></div>
+<div class="gbob-step"><div class="gbob-num">2</div><h3>Research &amp; pitches</h3><p>We research relevant publications and send personalised pitches to their editors.</p></div>
+<div class="gbob-step"><div class="gbob-num">3</div><h3>Content &amp; revision</h3><p>Articles are written to each publication's guidelines and revised with the editor.</p></div>
+<div class="gbob-step"><div class="gbob-num">4</div><h3>Live links, reported</h3><p>You receive a simple report with every published URL. Nothing hidden.</p></div>
+</div></section>
+<section class="gbob-section"><div class="gbob-split">
+<div class="gbob-card"><h3>Who it's for</h3><ul class="gbob-list"><li>Small businesses that want customers, not just links</li><li>SaaS and online tools building search visibility</li><li>Creators who want referral traffic from sites their audience reads</li><li>Teams who do not want to build an outreach department in-house</li></ul></div>
+<div class="gbob-card"><h3>Our standards</h3><ul class="gbob-list no"><li>No PBNs or link farms</li><li>No bought lists or mass email blasts</li><li>No fake reviews or invented results</li><li>No guaranteed rankings or DR promises — editors decide</li></ul></div>
+</div></section>
+<section class="gbob-section"><h2>Frequently asked questions</h2><p class="gbob-lead">Straight answers before you email us.</p>
+<details class="gbob-faq"><summary>What is GBOB?</summary><p>GBOB is the guest blogging outreach service by AI Biz Tools. We research relevant publications, pitch genuinely useful articles to real editors one by one, and report every live placement with its URL.</p></details>
+<details class="gbob-faq"><summary>Do you guarantee rankings, DR or a number of links?</summary><p>No. Any service that guarantees rankings or exact metrics is a warning sign. Editors make their own decisions, so we promise careful research, personalised outreach, quality content and transparent reporting — not outcomes nobody controls.</p></details>
+<details class="gbob-faq"><summary>Do you use PBNs, link farms or bought lists?</summary><p>Never. No private blog networks, no link farms, no bought email lists and no mass blasts. Placements are earned on real sites with real readers, or we do not place them.</p></details>
+<details class="gbob-faq"><summary>Who writes the articles?</summary><p>Content is written for the host publication's readers first and revised to the editor's guidelines. You can review topics and target pages before outreach begins.</p></details>
+<details class="gbob-faq"><summary>How do I start?</summary><p>Email az@getaibiztools.com with your website, niche and goals. Maria will reply with honest next steps and what is realistic for your market.</p></details>
 </section>
-<section class="section">
-<div class="card"><h3>How it works</h3><p>1. Tell us your goals — your niche, target pages, and topics you can speak to.<br>2. We research and reach out to relevant publications with personalised pitches.<br>3. Content is written to the publication's guidelines and revised with the editor.<br>4. You get the live links in a simple report with each published URL.</p></div>
-<div class="card"><h3>Who it's for</h3><p>Small businesses, SaaS tools, and creators who want search visibility and referral traffic from content on sites their customers already read — without building an outreach team in-house.</p></div>
-<div class="card"><h3>Contact</h3><p>Interested in guest blogging outreach for your brand? Reach us via <a href="contact.html">getaibiztools.com/contact</a>.</p></div>
-</section>
-
+<section class="gbob-cta"><h2>Interested in guest blogging outreach?</h2><p>Email us with your website, niche and goals. You will get an honest reply about what is realistic for your market — no pressure and no inflated promises.</p>
+<div class="gbob-actions"><a class="gbob-btn" href="mailto:az@getaibiztools.com?subject=GBOB%20guest%20blogging%20outreach">az@getaibiztools.com</a><a class="gbob-btn secondary" href="contact.html">Contact page</a></div>
+<p class="gbob-sign">Maria<br>Founder, GBOB by AI Biz Tools</p></section>
+</div>
+</main>
 <footer>
-© 2026 AI Biz Tools — All Rights Reserved
+<div class="footer-top">
+<div class="footer-brand"><a href="index.html" class="logo">AI <span>Biz</span> Tools</a><p>Free AI-powered tools to help you build your career, create content and grow your business — available to everyone, always free.</p></div>
+<div class="footer-col"><h4>Tools</h4><a href="resume-generator.html">Resume Generator</a><a href="cover-letter.html">Cover Letter AI</a><a href="pdf-editor.html">PDF Suite</a><a href="gbob.html">GBOB Services</a></div>
+<div class="footer-col"><h4>Company</h4><a href="about.html">About Us</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div>
+</div>
+<div class="footer-bottom"><p>© 2026 AI Biz Tools — All Rights Reserved</p><div style="display:flex;gap:20px;"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></div></div>
 </footer>
-
-
 <script>
-function toggleMenu(){
-    const menu = document.getElementById('mobileMenu');
-    const btn = document.getElementById('hamburger');
-    if(menu) menu.classList.toggle('open');
-    if(btn) btn.classList.toggle('open');
-}
+function toggleMenu(){const menu=document.getElementById('mobileMenu');const btn=document.getElementById('hamburger');if(menu)menu.classList.toggle('open');if(btn)btn.classList.toggle('open');}
 </script>
-
 <script src="chat-widget.js" defer></script>
 </body>
 </html>
