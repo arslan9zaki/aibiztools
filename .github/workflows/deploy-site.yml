@@ -29,6 +29,8 @@ jobs:
           cp public/tools/*.html _site/
           cp public/pages/*.html _site/
           cp public/blog/*.html public/blog/posts.json _site/
+          mkdir -p _site/gbob
+          printf '%s' '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>GBOB by AI Biz Tools</title><link rel="canonical" href="https://getaibiztools.com/gbob.html"><meta http-equiv="refresh" content="0; url=/gbob.html"><script>location.replace("/gbob.html")</script></head><body><p><a href="/gbob.html">GBOB by AI Biz Tools</a></p></body></html>' > _site/gbob/index.html
           ls -l _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
