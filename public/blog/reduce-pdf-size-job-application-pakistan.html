@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Reduce PDF Size for Online Job Applications in Pakistan | AI Biz Tools</title>
+<meta name="description" content="Your CV or certificates too big for a job portal? Reduce PDF size in the right order — text first, pages second, compression last — free, in your browser, no signup.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+html { scroll-behavior:smooth; }
+body { background:#0f172a; color:white; min-height:100vh; display:flex; flex-direction:column; }
+
+/* Header */
+.main-header { display:flex; justify-content:space-between; align-items:center; padding:18px 8%; background:rgba(15,23,42,0.95); backdrop-filter:blur(12px); position:sticky; top:0; z-index:1000; border-bottom:1px solid rgba(59,130,246,0.15); }
+.logo { font-size:24px; font-weight:800; color:#3b82f6; text-decoration:none; letter-spacing:-0.5px; }
+.logo span { color:white; }
+.navbar { display:flex; gap:26px; align-items:center; }
+.navbar a { color:#cbd5e1; text-decoration:none; font-size:15px; font-weight:500; transition:0.3s; }
+.navbar a:hover { color:#3b82f6; }
+.nav-btn { background:#3b82f6; color:white !important; padding:10px 20px; border-radius:8px; font-weight:600 !important; font-size:14px !important; }
+.nav-btn:hover { background:#2563eb !important; }
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; background:none; border:none; }
+.hamburger span { display:block; width:25px; height:2px; background:white; border-radius:2px; transition:0.3s; }
+.hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2){ opacity:0; }
+.hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+.mobile-menu { display:none; flex-direction:column; background:#1e293b; border-top:1px solid rgba(59,130,246,0.2); }
+.mobile-menu.open { display:flex; }
+.mobile-menu a { color:#cbd5e1; text-decoration:none; padding:14px 8%; font-size:15px; border-bottom:1px solid rgba(255,255,255,0.05); transition:0.2s; }
+.mobile-menu a:hover { background:rgba(59,130,246,0.1); color:#3b82f6; }
+
+/* Back bar */
+.back-bar { padding:20px 8%; }
+.back-link { display:inline-flex; align-items:center; gap:8px; color:#64748b; text-decoration:none; font-size:14px; font-weight:500; transition:0.2s; }
+.back-link:hover { color:#3b82f6; }
+
+/* Article wrapper */
+.article-wrap { flex:1; max-width:820px; margin:0 auto; padding:0 5% 80px; width:100%; }
+
+/* Hero */
+.post-hero { text-align:center; padding:40px 0 48px; }
+.post-emoji { font-size:64px; margin-bottom:20px; display:block; }
+.post-tag { display:inline-flex; align-items:center; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.25); color:#93c5fd; font-size:12px; font-weight:600; padding:6px 14px; border-radius:50px; margin-bottom:20px; }
+.post-title { font-size:clamp(26px,4vw,42px); font-weight:800; line-height:1.2; letter-spacing:-0.5px; margin-bottom:20px; color:#f1f5f9; }
+.post-meta { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; font-size:13px; color:#475569; }
+.post-meta span { display:flex; align-items:center; gap:5px; }
+
+/* Divider */
+.divider { height:1px; background:rgba(255,255,255,0.07); margin:0 0 48px; }
+
+/* Article content */
+.article-content { color:#cbd5e1; font-size:16px; line-height:1.85; }
+
+.article-intro {
+    font-size:18px;
+    line-height:1.8;
+    color:#94a3b8;
+    background:rgba(59,130,246,0.06);
+    border-left:3px solid #3b82f6;
+    padding:20px 24px;
+    border-radius:0 12px 12px 0;
+    margin-bottom:36px;
+}
+
+.article-heading {
+    font-size:22px;
+    font-weight:700;
+    color:#f1f5f9;
+    margin:40px 0 16px;
+    padding-bottom:10px;
+    border-bottom:1px solid rgba(255,255,255,0.07);
+}
+
+.article-paragraph {
+    margin-bottom:24px;
+    color:#94a3b8;
+    line-height:1.85;
+}
+
+.article-conclusion {
+    background:rgba(59,130,246,0.06);
+    border:1px solid rgba(59,130,246,0.15);
+    border-radius:14px;
+    padding:28px;
+    margin-top:40px;
+    color:#93c5fd;
+    font-size:16px;
+    line-height:1.8;
+}
+
+/* CTA box */
+.cta-box {
+    background:#1e293b;
+    border:1px solid rgba(59,130,246,0.2);
+    border-radius:16px;
+    padding:32px;
+    text-align:center;
+    margin-top:52px;
+}
+.cta-box h3 { font-size:20px; font-weight:700; margin-bottom:10px; color:#f1f5f9; }
+.cta-box p { color:#64748b; font-size:15px; margin-bottom:22px; line-height:1.7; }
+.cta-btn { display:inline-flex; align-items:center; gap:8px; padding:13px 28px; background:#3b82f6; color:white; text-decoration:none; border-radius:10px; font-size:15px; font-weight:600; transition:0.3s; }
+.cta-btn:hover { background:#2563eb; }
+
+/* Related posts */
+.related-section { margin-top:60px; padding-top:40px; border-top:1px solid rgba(255,255,255,0.07); }
+.related-section h3 { font-size:20px; font-weight:700; margin-bottom:24px; color:#f1f5f9; }
+.related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+.related-card { background:#1e293b; border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px; cursor:pointer; transition:0.2s; }
+.related-card:hover { border-color:rgba(59,130,246,0.3); transform:translateY(-3px); }
+.related-card .r-emoji { font-size:28px; margin-bottom:10px; display:block; }
+.related-card .r-tag { font-size:11px; font-weight:600; color:#60a5fa; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:8px; }
+.related-card h4 { font-size:14px; font-weight:600; color:#e2e8f0; line-height:1.4; }
+
+/* Not found */
+.not-found { text-align:center; padding:80px 20px; }
+.not-found h2 { font-size:24px; color:#f87171; margin-bottom:12px; }
+.not-found p { color:#64748b; margin-bottom:24px; }
+.not-found a { color:#3b82f6; text-decoration:none; }
+
+/* Footer */
+footer { padding:24px; text-align:center; border-top:1px solid rgba(255,255,255,0.07); color:#475569; font-size:14px; display:flex; justify-content:center; align-items:center; gap:28px; flex-wrap:wrap; }
+.footer-links { display:flex; gap:20px; }
+.footer-links a { color:#475569; text-decoration:none; transition:0.2s; }
+.footer-links a:hover { color:#3b82f6; }
+
+@media(max-width:768px){
+    .navbar { display:none; }
+    .hamburger { display:flex; }
+    .post-title { font-size:26px; }
+    .article-intro { font-size:16px; }
+    .article-heading { font-size:19px; }
+}
+</style>
+<meta property="og:type" content="article"><meta property="og:title" content="How to Reduce PDF Size for Online Job Applications in Pakistan | AI Biz Tools"><meta property="og:description" content="Your CV or certificates too big for a job portal? Reduce PDF size in the right order — text first, pages second, compression last — free, in your browser, no signup."><meta property="og:url" content="https://getaibiztools.com/reduce-pdf-size-job-application-pakistan.html"><link rel="canonical" href="https://getaibiztools.com/reduce-pdf-size-job-application-pakistan.html">
+</head>
+<body>
+
+<header class="main-header">
+    <a href="index.html" class="logo">AI <span>Biz</span> Tools</a>
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="blog.html">Blog</a>
+        <a href="contact.html">Contact</a>
+        <a href="index.html#tools" class="nav-btn">🚀 Try Free Tools</a>
+    </nav>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+</header>
+<nav class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="blog.html">Blog</a>
+    <a href="contact.html">Contact</a>
+    <a href="index.html#tools" class="nav-btn">🚀 Try Free Tools</a>
+</nav>
+
+<div class="back-bar">
+    <a href="blog.html" class="back-link">← Back to Blog</a>
+</div>
+
+<div class="article-wrap" id="articleWrap">
+    <div class="post-hero"><span class="post-emoji">🗜️</span><div class="post-tag">PDF Tools</div><h1 class="post-title">How to Reduce PDF Size for Online Job Applications in Pakistan</h1><div class="post-meta"><span>📅 December 29, 2026</span><span>⏱ 6 min read</span></div></div><div class="post-content"><div class="article-intro">You filled the whole form, attached your CV — and the portal rejected it: file too large. Pakistani job portals, public service commissions and university systems commonly cap uploads anywhere from 100 KB to 2 MB per file, and the limit is often different for each upload box. The fix is not just "compress harder". It is doing four things in the right order, so the file gets small <em>and</em> stays readable.</div>
+<p class="article-paragraph">This guide is written for Pakistani applicants sending a CV, degree, transcripts, CNIC copy or certificates through an online portal. Every step uses free tools that run in your browser, so documents with your CNIC number or address are never uploaded to a server.</p>
+<h2 class="article-heading">Step 1: Read the exact limit for each upload box</h2>
+<p class="article-paragraph">Before touching any file, note three things next to every upload button: the maximum size (100 KB and 1 MB need very different settings), the allowed format (a PDF is refused in a JPG-only box however small it is), and any page limit. One application can ask for a CV under 1 MB, a degree under 500 KB and a CNIC copy under 200 KB. Write the numbers down — you are aiming at a target, not guessing.</p>
+<h2 class="article-heading">Step 2: Fix the CV at the source — text, not a scan</h2>
+<p class="article-paragraph">The single biggest cause of an oversized CV is scanning a printed copy. A scanned page is a photograph: heavy, blurry at small sizes, and unreadable to the screening software many large employers use. Export your CV directly to PDF instead, so it contains real, selectable text. A text-based two-page CV is usually already small; if yours is still heavy, a large photo is the usual culprit — shrink the photo before inserting it, or use a clean version without one for portal applications. Our free <a href="resume-generator.html">Resume Generator</a> exports an ATS-format PDF with no signup, and the <a href="ats-resume-format-pakistan.html">ATS resume format guide for Pakistan</a> explains what that software needs to read.</p>
+<h2 class="article-heading">Step 3: Send only the pages that were asked for</h2>
+<p class="article-paragraph">Compression cannot rescue a file that contains pages nobody requested. Blank backs of scans, instruction sheets and extra certificates all spend your size budget. If a box asks for your degree, send the degree page — not a ten-page booklet. Use <a href="pdf-remove-pages.html">Remove Pages</a> to drop spare pages, or <a href="pdf-extract-pages.html">Extract Pages</a> to pull out just the page needed, then compress what remains. Keeping documents in separate files also helps: when everything is merged into one bundle, every page shares one limit.</p>
+<h2 class="article-heading">Step 4: Compress — Smart mode first, scanned mode last</h2>
+<p class="article-paragraph">Open the free <a href="pdf-compress.html">Compress PDF</a> tool and drop your file in. It runs entirely in your browser; nothing is uploaded. Two modes matter here:</p>
+<ul>
+<li><strong>Smart compress (use this first).</strong> It recompresses only the images embedded in the PDF and leaves text and vectors untouched, so your CV text stays selectable and readable by screening software. Pick Light, Balanced or Strong depending on how far over the limit you are. If the file cannot be made smaller, you get your original back unchanged — never a larger file labelled as compressed.</li>
+<li><strong>Scanned PDF mode (last resort).</strong> For scanned certificates that Smart mode cannot shrink, this rebuilds every page as an image. It can get scans much smaller, but the text will no longer be selectable afterwards — so never use it on your CV, only on scanned documents like degrees and certificates.</li>
+</ul>
+<p class="article-paragraph">One honest warning: no tool can promise an exact final size like "100 KB" for every file. A one-page text CV and a ten-page colour scan behave nothing alike. Compress, check the result against your target from Step 1, and if you are still over, go back to Step 3 and remove pages rather than crushing quality further.</p>
+<h2 class="article-heading">Step 5: Check it the way a recruiter would</h2>
+<p class="article-paragraph">Open the compressed file and zoom to 100%. Read the parts an assessor actually checks: your name, roll or registration numbers, dates, grades, signatures and stamps. Try selecting the text in your CV — if you cannot, it is an image and screening software cannot read it either. If anything is blurred, use a gentler compression level if the limit allows, or split the bundle so each document gets its own budget with <a href="pdf-split.html">Split PDF</a>. Finally, name files clearly, for example <code>Ahmed-Khan-CV.pdf</code> and <code>Ahmed-Khan-Degree.pdf</code>, and keep your originals untouched.</p>
+<h2 class="article-heading">A worked example</h2>
+<p class="article-paragraph">Suppose a portal wants a CV under 1 MB and certificates under 500 KB each. Your CV is a 3.8 MB scan with a big photo; your degree is a 6 MB colour scan. Re-exporting the CV as text (Step 2) usually brings it well under 1 MB on its own. For the degree, extracting just the degree page (Step 3) and then using scanned mode (Step 4) brings a single page down far more safely than compressing the whole booklet. Both files now fit, the CV text is still selectable, and the degree's stamps are still legible at 100% zoom (Step 5).</p>
+<h2 class="article-heading">Common mistakes</h2>
+<ul>
+<li><strong>Uploading ID documents to random converter sites.</strong> A CNIC copy contains exactly the details identity thieves want. Prefer tools that process in your browser and never upload the file.</li>
+<li><strong>Compressing before removing pages.</strong> Order matters: pages first, compression last.</li>
+<li><strong>Using scanned mode on a CV.</strong> It turns selectable text into a picture — the opposite of what screening software needs.</li>
+<li><strong>Merging everything into one file</strong> when the portal gave each document its own box and limit.</li>
+<li><strong>Not re-checking after compression.</strong> A file that fits but cannot be read still fails the application.</li>
+</ul>
+<h2 class="article-heading">FAQ</h2>
+<p class="article-paragraph"><strong>What file size do Pakistani job portals usually allow?</strong> It varies by portal and by upload box — commonly somewhere between 100 KB and 2 MB per file. Always follow the note next to the specific upload button.</p>
+<p class="article-paragraph"><strong>Will compression make my CV unreadable to ATS software?</strong> Not with Smart mode: it shrinks embedded images only and leaves text selectable. Scanned mode does remove selectable text, which is why it is only for scanned certificates.</p>
+<p class="article-paragraph"><strong>My PDF did not get smaller. Why?</strong> If a file contains almost no images, there is little to recompress. You get the original back unchanged. In that case, remove pages or re-export the document as text instead of a scan.</p>
+<p class="article-paragraph"><strong>Is it safe to compress a CNIC copy online?</strong> Only with a tool that never uploads your file. The <a href="pdf-editor.html">PDF Suite</a> processes everything in your browser, so documents stay on your device.</p>
+<div class="article-conclusion">Small files, readable text, nothing uploaded: read the limit, export text instead of scans, send only the asked-for pages, compress in Smart mode, and check at 100% zoom. That order fixes almost every "file too large" rejection without risking the application itself.</div></div><div class="related-section"><h3>Related Articles</h3><div class="related-grid"><a class="related-card" href="ats-resume-format-pakistan.html" style="text-decoration:none"><span class="r-emoji">📄</span><div class="r-tag">Career</div><h4>ATS Resume Format in Pakistan: What Actually Gets Read (2026)</h4></a><a class="related-card" href="how-to-merge-pdf-files-online-free.html" style="text-decoration:none"><span class="r-emoji">📄</span><div class="r-tag">PDF Tools</div><h4>How to Merge PDF Files Online for Free (No Sign-Up Needed)</h4></a><a class="related-card" href="build-professional-resume-ai.html" style="text-decoration:none"><span class="r-emoji">📝</span><div class="r-tag">Career</div><h4>Build a Professional Resume with AI</h4></a></div></div>
+</div>
+
+<footer>
+    <span>© 2026 AI Biz Tools — All Rights Reserved</span>
+    <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+    </div>
+</footer>
+
+<script>
+function toggleMenu(){
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.getElementById('hamburger').classList.toggle('open');
+}
+
+</script>
+<script src="chat-widget.js" defer></script>
+</body>
+</html>
